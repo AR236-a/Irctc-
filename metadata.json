@@ -1,0 +1,6 @@
+{
+  "name": "IRCTC RailConnect SuperApp",
+  "description": "Comprehensive IRCTC ticket booking and rail travel platform with Tatkal fast checkout, interactive coach & seat selection across all classes, live train status tracking, PNR updates, dynamic pricing engine, seat availability alerts, secure payment gateway, offline ticket access, and AI travel assistant.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
