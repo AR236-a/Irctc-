@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Train, CoachClass, QuotaType } from '../types';
-import { Clock, Utensils, Star, ChevronDown, ChevronUp, Bell, Armchair, TrendingUp } from 'lucide-react';
+import { Train, CoachClass, QuotaType, Station } from '../types';
+import { Clock, Utensils, Star, ChevronDown, ChevronUp, Bell, Armchair, TrendingUp, ArrowLeftRight } from 'lucide-react';
+import { StationPickerInput } from './StationPickerInput';
 
 interface TrainListProps {
   trains: Train[];
@@ -10,6 +11,11 @@ interface TrainListProps {
   onQuickBook: (train: Train, coachClass: CoachClass, fare: number) => void;
   onSetSeatAlert: (train: Train, coachClass: CoachClass) => void;
   journeyDate: string;
+  fromStation?: Station;
+  toStation?: Station;
+  onFromStationChange?: (station: Station) => void;
+  onToStationChange?: (station: Station) => void;
+  onSwapStations?: () => void;
 }
 
 export const TrainList: React.FC<TrainListProps> = ({
@@ -19,7 +25,12 @@ export const TrainList: React.FC<TrainListProps> = ({
   onOpenSeatMap,
   onQuickBook,
   onSetSeatAlert,
-  journeyDate
+  journeyDate,
+  fromStation,
+  toStation,
+  onFromStationChange,
+  onToStationChange,
+  onSwapStations
 }) => {
   const [expandedHaltsTrain, setExpandedHaltsTrain] = useState<string | null>(null);
 
@@ -29,31 +40,102 @@ export const TrainList: React.FC<TrainListProps> = ({
 
   const isTatkalQuota = selectedQuota === 'TQ' || selectedQuota === 'PT';
 
+  const renderInlineRouteBar = () => {
+    if (!fromStation || !toStation || !onFromStationChange || !onToStationChange) return null;
+    return (
+      <div
+        id="trainlist-inline-route-bar"
+        className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 min-w-0">
+          <div className="flex-1 min-w-[200px]">
+            <StationPickerInput
+              id="trainlist-input-from"
+              role="FROM"
+              compact
+              station={fromStation}
+              onSelectStation={onFromStationChange}
+              placeholder="Change origin station..."
+            />
+          </div>
+
+          <button
+            id="trainlist-btn-swap"
+            type="button"
+            onClick={() => {
+              if (onSwapStations) {
+                onSwapStations();
+              } else {
+                const temp = fromStation;
+                onFromStationChange(toStation);
+                onToStationChange(temp);
+              }
+            }}
+            title="Swap Origin and Destination"
+            aria-label="Swap Origin and Destination"
+            className="self-center w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 hover:text-[#F15A24] flex items-center justify-center transition shrink-0"
+          >
+            <ArrowLeftRight className="w-3.5 h-3.5" />
+          </button>
+
+          <div className="flex-1 min-w-[200px]">
+            <StationPickerInput
+              id="trainlist-input-to"
+              role="TO"
+              compact
+              station={toStation}
+              onSelectStation={onToStationChange}
+              placeholder="Change destination station..."
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 shrink-0 px-1">
+          <span className="font-semibold font-mono tabular-nums text-[#005288]">
+            {trains.length} train{trains.length === 1 ? '' : 's'}
+          </span>
+          <span aria-hidden="true" className="text-slate-300">·</span>
+          <span className="font-mono tabular-nums">{journeyDate}</span>
+          <span aria-hidden="true" className="text-slate-300">·</span>
+          <span className="flex items-center gap-1 text-[#005288] font-medium whitespace-nowrap">
+            <TrendingUp className="w-3.5 h-3.5" />
+            <span>Dynamic pricing active</span>
+          </span>
+        </div>
+      </div>
+    );
+  };
+
   if (trains.length === 0) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-slate-500 mt-6 shadow-sm">
-        <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4 text-slate-400">
-          <Clock className="w-7 h-7" />
+      <div className="space-y-4 mt-6">
+        {renderInlineRouteBar()}
+        <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-slate-500 shadow-sm">
+          <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4 text-slate-400">
+            <Clock className="w-7 h-7" />
+          </div>
+          <h3 className="text-base font-bold text-slate-800 mb-1">No Direct Trains Found for this Route</h3>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
+            Change Origin or Destination above, select another date, or broaden your coach class filter.
+          </p>
         </div>
-        <h3 className="text-base font-bold text-slate-800 mb-1">No Direct Trains Found for this Route</h3>
-        <p className="text-xs text-slate-500 max-w-md mx-auto">
-          Try selecting another date, expanding your coach class filters, or checking popular routes like New Delhi ➔ Varanasi or New Delhi ➔ Mumbai.
-        </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4 mt-6">
-      <div className="flex items-center justify-between px-1 text-xs text-slate-600">
-        <span className="font-semibold">
-          Showing <span className="text-[#005288] font-bold">{trains.length}</span> Direct Trains on {journeyDate}
-        </span>
-        <span className="flex items-center gap-1.5 text-[#005288] bg-blue-50 px-2.5 py-1 rounded border border-blue-200 font-medium">
-          <TrendingUp className="w-3.5 h-3.5 text-[#005288]" />
-          <span>Real-Time Dynamic Pricing Active</span>
-        </span>
-      </div>
+    <div id="section-train-list" className="space-y-4 mt-6">
+      {renderInlineRouteBar() || (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-600">
+          <span className="font-semibold">
+            Showing <span className="text-[#005288] font-bold font-mono tabular-nums">{trains.length}</span> Direct Trains on {journeyDate}
+          </span>
+          <span className="flex items-center gap-1.5 text-[#005288] font-medium">
+            <TrendingUp className="w-3.5 h-3.5" />
+            <span>Dynamic pricing active</span>
+          </span>
+        </div>
+      )}
 
       {trains.map((train) => {
         const filteredClasses = selectedClassFilter === 'ALL'

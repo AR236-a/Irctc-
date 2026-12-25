@@ -1,31 +1,35 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Station, QuotaType, CoachClass } from '../types';
-import { QUOTA_LABELS } from '../data/trainsData';
+import React, { useState } from 'react';
+import { Station, QuotaType, CoachClass, Train as TrainType } from '../types';
+import { QUOTA_LABELS, INITIAL_TRAINS } from '../data/trainsData';
 import {
-  ALL_INDIAN_STATIONS,
   getAllStationsList,
-  searchAllIndianStations,
-  saveCustomStation
+  saveCustomStation,
+  INDIAN_STATES_AND_UTS,
+  resolveOrCreateIndianStation
 } from '../data/allIndianStations';
+import { saveCustomStationInCloud } from '../firebase';
 import {
   ArrowLeftRight,
   Calendar,
   Search,
   Zap,
-  MapPin,
   PlusCircle,
-  Building2,
   CheckCircle2,
   X,
   Compass,
-  Train
+  Train,
+  Navigation
 } from 'lucide-react';
+import { AiJourneyPlannerWidget } from './AiJourneyPlannerWidget';
+import { StationPickerInput } from './StationPickerInput';
 
 interface TicketSearchProps {
   fromStation: Station;
   toStation: Station;
   onFromStationChange: (station: Station) => void;
   onToStationChange: (station: Station) => void;
+  onSwapStations?: () => void;
+  onSelectRoute?: (from: Station, to: Station) => void;
   journeyDate: string;
   onJourneyDateChange: (date: string) => void;
   selectedQuota: QuotaType;
@@ -35,37 +39,27 @@ interface TicketSearchProps {
   availableOnly: boolean;
   onToggleAvailableOnly: () => void;
   onSearchTrains: () => void;
+  availableTrains?: TrainType[];
+  onApplyAiPlanAndOpenSeatMap?: (
+    originStation: Station,
+    destStation: Station,
+    quota: QuotaType,
+    trainNumber: string,
+    coachClass: CoachClass,
+    estimatedFare: number
+  ) => void;
+  onTrackLiveTrain?: (trainNumber: string) => void;
 }
 
-const POPULAR_STATES = [
-  'All States',
-  'Maharashtra',
-  'Uttar Pradesh',
-  'Bihar',
-  'West Bengal',
-  'Karnataka',
-  'Tamil Nadu',
-  'Kerala',
-  'Delhi',
-  'Gujarat',
-  'Rajasthan',
-  'Andhra Pradesh',
-  'Telangana',
-  'Madhya Pradesh',
-  'Punjab',
-  'Odisha',
-  'Jharkhand',
-  'Assam',
-  'Jammu and Kashmir',
-  'Uttarakhand',
-  'Goa'
-];
+const POPULAR_STATES = INDIAN_STATES_AND_UTS;
 
 export const TicketSearch: React.FC<TicketSearchProps> = ({
   fromStation,
   toStation,
   onFromStationChange,
   onToStationChange,
+  onSwapStations,
+  onSelectRoute,
   journeyDate,
   onJourneyDateChange,
   selectedQuota,
@@ -74,18 +68,21 @@ export const TicketSearch: React.FC<TicketSearchProps> = ({
   onClassChange,
   availableOnly,
   onToggleAvailableOnly,
-  onSearchTrains
+  onSearchTrains,
+  availableTrains = [],
+  onApplyAiPlanAndOpenSeatMap,
+  onTrackLiveTrain
 }) => {
-  const [fromQuery, setFromQuery] = useState<string>('');
-  const [toQuery, setToQuery] = useState<string>('');
-  const [showFromDropdown, setShowFromDropdown] = useState<boolean>(false);
-  const [showToDropdown, setShowToDropdown] = useState<boolean>(false);
-
   // All Stations Directory Modal State
   const [showDirectoryModal, setShowDirectoryModal] = useState<boolean>(false);
   const [directoryTarget, setDirectoryTarget] = useState<'FROM' | 'TO'>('FROM');
   const [directorySearch, setDirectorySearch] = useState<string>('');
   const [directorySelectedState, setDirectorySelectedState] = useState<string>('All States');
+
+  // All India Trains Explorer Modal State
+  const [showAllTrainsModal, setShowAllTrainsModal] = useState<boolean>(false);
+  const [trainExplorerQuery, setTrainExplorerQuery] = useState<string>('');
+  const [trainExplorerCategory, setTrainExplorerCategory] = useState<string>('ALL');
 
   // Add Custom Station Modal State
   const [showAddStationModal, setShowAddStationModal] = useState<boolean>(false);
@@ -98,33 +95,17 @@ export const TicketSearch: React.FC<TicketSearchProps> = ({
   const [addStationError, setAddStationError] = useState<string>('');
   const [addSuccessMessage, setAddSuccessMessage] = useState<string>('');
 
-  const [stationsVersion, setStationsVersion] = useState<number>(0);
-
-  const fromDropdownRef = useRef<HTMLDivElement>(null);
-  const toDropdownRef = useRef<HTMLDivElement>(null);
-
-  // Close dropdowns on outside click
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (fromDropdownRef.current && !fromDropdownRef.current.contains(event.target as Node)) {
-        setShowFromDropdown(false);
-      }
-      if (toDropdownRef.current && !toDropdownRef.current.contains(event.target as Node)) {
-        setShowToDropdown(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  const [, setStationsVersion] = useState<number>(0);
 
   const swapStations = () => {
+    if (onSwapStations) {
+      onSwapStations();
+      return;
+    }
     const temp = fromStation;
     onFromStationChange(toStation);
     onToStationChange(temp);
   };
-
-  const filteredFromStations = searchAllIndianStations(fromQuery, 25);
-  const filteredToStations = searchAllIndianStations(toQuery, 25);
 
   // Filtered stations for full directory modal
   const directoryStations = getAllStationsList().filter(s => {
@@ -149,6 +130,10 @@ export const TicketSearch: React.FC<TicketSearchProps> = ({
     const all = getAllStationsList();
     const f = all.find(s => s.code.toUpperCase() === fromCode.toUpperCase());
     const t = all.find(s => s.code.toUpperCase() === toCode.toUpperCase());
+    if (f && t && onSelectRoute) {
+      onSelectRoute(f, t);
+      return;
+    }
     if (f) onFromStationChange(f);
     if (t) onToStationChange(t);
   };
@@ -178,16 +163,13 @@ export const TicketSearch: React.FC<TicketSearchProps> = ({
     };
 
     saveCustomStation(customStn);
+    saveCustomStationInCloud(customStn).catch(() => {});
     setStationsVersion(v => v + 1);
 
     if (addStationTarget === 'FROM') {
       onFromStationChange(customStn);
-      setFromQuery('');
-      setShowFromDropdown(false);
     } else {
       onToStationChange(customStn);
-      setToQuery('');
-      setShowToDropdown(false);
     }
 
     setAddSuccessMessage(`Station "${customStn.name} (${customStn.code})" added successfully!`);
@@ -200,8 +182,12 @@ export const TicketSearch: React.FC<TicketSearchProps> = ({
     }, 1200);
   };
 
-  const openAddModal = (target: 'FROM' | 'TO') => {
+  const openAddModal = (target: 'FROM' | 'TO', initialQuery = '') => {
     setAddStationTarget(target);
+    if (initialQuery.trim()) {
+      setNewCode(initialQuery.trim().slice(0, 4).toUpperCase().replace(/[^A-Z]/g, ''));
+      setNewName(initialQuery.trim());
+    }
     setAddStationError('');
     setAddSuccessMessage('');
     setShowAddStationModal(true);
@@ -219,34 +205,46 @@ export const TicketSearch: React.FC<TicketSearchProps> = ({
       {/* Top Banner with Quota Tabs and Station Counts */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5 border-b border-slate-100 pb-4">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-xl font-bold text-[#005288] tracking-tight flex items-center gap-2">
               <span>Book Train Tickets & Select Seats</span>
             </h2>
-            <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-blue-50 text-[#005288] font-bold border border-blue-200">
-              300+ Indian Stations Active
+            <span className="text-[11px] px-2.5 py-0.5 rounded bg-blue-50 text-[#005288] font-mono font-bold border border-blue-200">
+              {getAllStationsList().length}+ Indian Stations · All 28 States & 8 UTs
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Search any railway station in India • Dynamic fares & real-time Tatkal seat availability
+            Search any railway station or train moving across India · Dynamic fares & real-time Tatkal seat availability
           </p>
         </div>
 
-        {/* Action button: Directory & Add Custom */}
-        <div className="flex items-center gap-2">
+        {/* Action buttons: All India Trains Explorer, Station Directory & Add Custom */}
+        <div className="flex flex-wrap items-center gap-2">
           <button
+            id="btn-open-all-india-trains"
+            type="button"
+            onClick={() => setShowAllTrainsModal(true)}
+            className="text-xs font-bold text-white bg-[#005288] hover:bg-[#003d66] px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs"
+          >
+            <Train className="w-3.5 h-3.5 text-amber-300" />
+            <span>All India Trains ({INITIAL_TRAINS.length}+ Corridors)</span>
+          </button>
+
+          <button
+            id="btn-open-station-directory"
             type="button"
             onClick={() => openDirectoryModal('FROM')}
-            className="text-xs font-bold text-[#005288] bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5"
+            className="text-xs font-bold text-[#005288] bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <Compass className="w-3.5 h-3.5 text-[#005288]" />
             <span>All India Station Directory</span>
           </button>
 
           <button
+            id="btn-open-add-station"
             type="button"
             onClick={() => openAddModal('FROM')}
-            className="text-xs font-bold text-[#F15A24] bg-orange-50 hover:bg-orange-100 border border-orange-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5"
+            className="text-xs font-bold text-[#F15A24] bg-orange-50 hover:bg-orange-100 border border-orange-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <PlusCircle className="w-3.5 h-3.5 text-[#F15A24]" />
             <span>+ Add Custom Station</span>
@@ -283,114 +281,27 @@ export const TicketSearch: React.FC<TicketSearchProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-12 gap-3 relative items-center">
         
         {/* From Station */}
-        <div ref={fromDropdownRef} className="md:col-span-4 relative">
-          <div className="flex items-center justify-between mb-1">
-            <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-              From Station (Origin)
-            </label>
-            <button
-              type="button"
-              onClick={() => openAddModal('FROM')}
-              className="text-[10px] text-[#005288] font-bold hover:underline"
-            >
-              + Add Station
-            </button>
-          </div>
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#005288]">
-              <MapPin className="w-4 h-4" />
-            </div>
-            <input
-              id="input-from-station"
-              type="text"
-              value={fromQuery || `${fromStation.name} (${fromStation.code})`}
-              onFocus={() => { setFromQuery(''); setShowFromDropdown(true); }}
-              onChange={(e) => { setFromQuery(e.target.value); setShowFromDropdown(true); }}
-              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#005288] focus:border-transparent transition"
-              placeholder="Type city, station name, or station code..."
-            />
-          </div>
-
-          {/* From Station Autocomplete Dropdown */}
-          {showFromDropdown && (
-            <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-2xl max-h-72 overflow-y-auto z-50 p-2 space-y-1">
-              <div className="flex items-center justify-between px-2 py-1 border-b border-slate-100 text-[11px] text-slate-500 font-bold">
-                <span>Select Station in India</span>
-                <span className="text-[10px] font-normal text-slate-400">Search by code or city</span>
-              </div>
-
-              {filteredFromStations.length > 0 ? (
-                filteredFromStations.map((station) => (
-                  <button
-                    key={station.code}
-                    type="button"
-                    onClick={() => {
-                      onFromStationChange(station);
-                      setFromQuery('');
-                      setShowFromDropdown(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between text-xs transition ${
-                      fromStation.code === station.code ? 'bg-blue-50 border border-blue-200' : 'hover:bg-slate-100'
-                    }`}
-                  >
-                    <div>
-                      <div className="font-bold text-slate-800 flex items-center gap-1.5">
-                        <span>{station.name}</span>
-                        {station.platforms && (
-                          <span className="text-[10px] text-slate-400 font-normal">({station.platforms} PF)</span>
-                        )}
-                      </div>
-                      <div className="text-[11px] text-slate-500">{station.city}, {station.state}</div>
-                    </div>
-                    <span className="font-mono font-bold text-[#005288] bg-blue-100/70 border border-blue-200 px-2 py-0.5 rounded text-xs shrink-0">
-                      {station.code}
-                    </span>
-                  </button>
-                ))
-              ) : (
-                <div className="p-3 text-center text-xs text-slate-500">
-                  <p className="mb-2">No matching station found for "{fromQuery}"</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setNewCode(fromQuery.slice(0, 4).toUpperCase());
-                      setNewName(fromQuery);
-                      openAddModal('FROM');
-                    }}
-                    className="px-3 py-1.5 bg-[#005288] text-white rounded-lg text-xs font-bold transition hover:bg-[#003d66]"
-                  >
-                    + Add "{fromQuery}" as New Station
-                  </button>
-                </div>
-              )}
-
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between px-2 text-[11px]">
-                <button
-                  type="button"
-                  onClick={() => openDirectoryModal('FROM')}
-                  className="text-[#005288] font-bold hover:underline flex items-center gap-1"
-                >
-                  <Compass className="w-3 h-3" /> Browse all 300+ stations
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openAddModal('FROM')}
-                  className="text-[#F15A24] font-bold hover:underline flex items-center gap-1"
-                >
-                  <PlusCircle className="w-3 h-3" /> Custom station
-                </button>
-              </div>
-            </div>
-          )}
+        <div className="md:col-span-4 relative">
+          <StationPickerInput
+            id="input-from-station"
+            label="From Station (Origin)"
+            role="FROM"
+            station={fromStation}
+            onSelectStation={onFromStationChange}
+            onOpenDirectory={() => openDirectoryModal('FROM')}
+            onOpenAddCustom={(q) => openAddModal('FROM', q)}
+            showHeaderAddButton
+          />
         </div>
 
         {/* Swap Button */}
-        <div className="md:col-span-1 flex justify-center -my-2 md:my-0">
+        <div className="md:col-span-1 flex justify-center -my-2 md:my-0 md:pt-5">
           <button
             id="btn-swap-stations"
             type="button"
             onClick={swapStations}
             title="Swap Origin & Destination"
+            aria-label="Swap Origin and Destination"
             className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 hover:text-[#F15A24] flex items-center justify-center transition shadow-xs hover:scale-105 active:scale-95"
           >
             <ArrowLeftRight className="w-4 h-4" />
@@ -398,105 +309,17 @@ export const TicketSearch: React.FC<TicketSearchProps> = ({
         </div>
 
         {/* To Station */}
-        <div ref={toDropdownRef} className="md:col-span-4 relative">
-          <div className="flex items-center justify-between mb-1">
-            <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-              To Station (Destination)
-            </label>
-            <button
-              type="button"
-              onClick={() => openAddModal('TO')}
-              className="text-[10px] text-[#F15A24] font-bold hover:underline"
-            >
-              + Add Station
-            </button>
-          </div>
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#F15A24]">
-              <MapPin className="w-4 h-4" />
-            </div>
-            <input
-              id="input-to-station"
-              type="text"
-              value={toQuery || `${toStation.name} (${toStation.code})`}
-              onFocus={() => { setToQuery(''); setShowToDropdown(true); }}
-              onChange={(e) => { setToQuery(e.target.value); setShowToDropdown(true); }}
-              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#005288] focus:border-transparent transition"
-              placeholder="Type city, station name, or station code..."
-            />
-          </div>
-
-          {/* To Station Dropdown */}
-          {showToDropdown && (
-            <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-2xl max-h-72 overflow-y-auto z-50 p-2 space-y-1">
-              <div className="flex items-center justify-between px-2 py-1 border-b border-slate-100 text-[11px] text-slate-500 font-bold">
-                <span>Select Destination Station in India</span>
-                <span className="text-[10px] font-normal text-slate-400">Search by code or city</span>
-              </div>
-
-              {filteredToStations.length > 0 ? (
-                filteredToStations.map((station) => (
-                  <button
-                    key={station.code}
-                    type="button"
-                    onClick={() => {
-                      onToStationChange(station);
-                      setToQuery('');
-                      setShowToDropdown(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between text-xs transition ${
-                      toStation.code === station.code ? 'bg-orange-50 border border-orange-200' : 'hover:bg-slate-100'
-                    }`}
-                  >
-                    <div>
-                      <div className="font-bold text-slate-800 flex items-center gap-1.5">
-                        <span>{station.name}</span>
-                        {station.platforms && (
-                          <span className="text-[10px] text-slate-400 font-normal">({station.platforms} PF)</span>
-                        )}
-                      </div>
-                      <div className="text-[11px] text-slate-500">{station.city}, {station.state}</div>
-                    </div>
-                    <span className="font-mono font-bold text-[#F15A24] bg-orange-100/70 border border-orange-200 px-2 py-0.5 rounded text-xs shrink-0">
-                      {station.code}
-                    </span>
-                  </button>
-                ))
-              ) : (
-                <div className="p-3 text-center text-xs text-slate-500">
-                  <p className="mb-2">No matching station found for "{toQuery}"</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setNewCode(toQuery.slice(0, 4).toUpperCase());
-                      setNewName(toQuery);
-                      openAddModal('TO');
-                    }}
-                    className="px-3 py-1.5 bg-[#F15A24] text-white rounded-lg text-xs font-bold transition hover:bg-[#d84e1d]"
-                  >
-                    + Add "{toQuery}" as New Station
-                  </button>
-                </div>
-              )}
-
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between px-2 text-[11px]">
-                <button
-                  type="button"
-                  onClick={() => openDirectoryModal('TO')}
-                  className="text-[#005288] font-bold hover:underline flex items-center gap-1"
-                >
-                  <Compass className="w-3 h-3" /> Browse all 300+ stations
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openAddModal('TO')}
-                  className="text-[#F15A24] font-bold hover:underline flex items-center gap-1"
-                >
-                  <PlusCircle className="w-3 h-3" /> Custom station
-                </button>
-              </div>
-            </div>
-          )}
+        <div className="md:col-span-4 relative">
+          <StationPickerInput
+            id="input-to-station"
+            label="To Station (Destination)"
+            role="TO"
+            station={toStation}
+            onSelectStation={onToStationChange}
+            onOpenDirectory={() => openDirectoryModal('TO')}
+            onOpenAddCustom={(q) => openAddModal('TO', q)}
+            showHeaderAddButton
+          />
         </div>
 
         {/* Date of Journey */}
@@ -658,6 +481,18 @@ export const TicketSearch: React.FC<TicketSearchProps> = ({
         </button>
       </div>
 
+      {/* Embedded AI Smart Journey Planner */}
+      {onApplyAiPlanAndOpenSeatMap && (
+        <AiJourneyPlannerWidget
+          fromStation={fromStation}
+          toStation={toStation}
+          journeyDate={journeyDate}
+          selectedQuota={selectedQuota}
+          availableTrains={availableTrains}
+          onApplyRouteAndOpenSeatMap={onApplyAiPlanAndOpenSeatMap}
+        />
+      )}
+
       {/* MODAL 1: All Indian Railway Stations Directory Modal */}
       {showDirectoryModal && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs animate-in fade-in">
@@ -756,27 +591,54 @@ export const TicketSearch: React.FC<TicketSearchProps> = ({
               ))}
 
               {directoryStations.length === 0 && (
-                <div className="col-span-2 p-8 text-center text-xs text-slate-500">
-                  <p className="font-bold text-slate-700 mb-1">No stations matched your search filters</p>
-                  <p className="mb-3">You can add this station directly to the IRCTC directory</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowDirectoryModal(false);
-                      setNewName(directorySearch);
-                      openAddModal(directoryTarget);
-                    }}
-                    className="px-4 py-2 bg-[#F15A24] text-white rounded-lg font-bold text-xs hover:bg-[#d84e1d] transition"
-                  >
-                    + Add "{directorySearch}" as Custom Station
-                  </button>
+                <div className="col-span-2 p-8 text-center text-xs text-slate-500 space-y-3">
+                  <p className="font-bold text-slate-700">
+                    Instant Pan-India Station Resolver for "{directorySearch}"
+                  </p>
+                  <p className="text-slate-500">
+                    Select this Indian town/halt immediately or customize its station details:
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const resolved = resolveOrCreateIndianStation(
+                          directorySearch,
+                          directorySelectedState === 'All States' ? 'India (All-Zone PRS)' : directorySelectedState
+                        );
+                        saveCustomStation(resolved);
+                        saveCustomStationInCloud(resolved).catch(() => {});
+                        setStationsVersion(v => v + 1);
+                        if (directoryTarget === 'FROM') {
+                          onFromStationChange(resolved);
+                        } else {
+                          onToStationChange(resolved);
+                        }
+                        setShowDirectoryModal(false);
+                      }}
+                      className="px-4 py-2 bg-[#005288] text-white rounded-lg font-bold text-xs hover:bg-[#003d66] transition"
+                    >
+                      Instant Select "{directorySearch.toUpperCase()}"
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowDirectoryModal(false);
+                        setNewName(directorySearch);
+                        openAddModal(directoryTarget);
+                      }}
+                      className="px-4 py-2 bg-[#F15A24] text-white rounded-lg font-bold text-xs hover:bg-[#d84e1d] transition"
+                    >
+                      + Customize Station Details
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
 
             {/* Footer */}
             <div className="p-3 bg-slate-100 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-              <span>Showing {directoryStations.length} stations</span>
+              <span>Showing {directoryStations.length} stations across India</span>
               <button
                 type="button"
                 onClick={() => {
@@ -923,6 +785,175 @@ export const TicketSearch: React.FC<TicketSearchProps> = ({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 3: All India Trains Explorer (Pan-India Live Catalog) */}
+      {showAllTrainsModal && (
+        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs animate-in fade-in">
+          <div className="bg-white rounded-xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            {/* Header */}
+            <div className="p-4 bg-[#005288] text-white flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Train className="w-5 h-5 text-amber-300" />
+                <div>
+                  <h3 className="text-base font-bold">All India Trains Explorer — Pan-India Railway Network</h3>
+                  <p className="text-xs text-blue-100">
+                    Browse iconic Vande Bharat, Rajdhani, Vivek Express (4,189 km), Himsagar, Coromandel, Gitanjali & Amrit Bharat trains across India
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAllTrainsModal(false)}
+                className="p-1 rounded-lg hover:bg-white/20 text-white transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Search & Category Filter */}
+            <div className="p-4 border-b border-slate-200 bg-slate-50 space-y-3">
+              <div className="relative">
+                <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
+                <input
+                  type="text"
+                  value={trainExplorerQuery}
+                  onChange={(e) => setTrainExplorerQuery(e.target.value)}
+                  placeholder="Search trains by number (e.g. 22504, 12424, 22436), name, origin, destination, or intermediate halt..."
+                  className="w-full pl-10 pr-4 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#005288]"
+                  autoFocus
+                />
+              </div>
+
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                {[
+                  { id: 'ALL', label: 'All Trains' },
+                  { id: 'VANDE_BHARAT', label: 'Vande Bharat' },
+                  { id: 'RAJDHANI', label: 'Rajdhani' },
+                  { id: 'SUPERFAST', label: 'Superfast' },
+                  { id: 'MAIL_EXPRESS', label: 'Mail / Express / Amrit Bharat' },
+                  { id: 'SHATABDI', label: 'Shatabdi / Vistadome' }
+                ].map(cat => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setTrainExplorerCategory(cat.id)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition ${
+                      trainExplorerCategory === cat.id
+                        ? 'bg-[#005288] text-white'
+                        : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Train Cards List */}
+            <div className="flex-1 p-4 overflow-y-auto max-h-[58vh] space-y-2.5">
+              {INITIAL_TRAINS.filter(t => {
+                const matchesCat = trainExplorerCategory === 'ALL' || t.type === trainExplorerCategory;
+                const q = trainExplorerQuery.trim().toLowerCase();
+                if (!q) return matchesCat;
+                return (
+                  matchesCat &&
+                  (t.trainNumber.toLowerCase().includes(q) ||
+                    t.trainName.toLowerCase().includes(q) ||
+                    t.fromStation.code.toLowerCase().includes(q) ||
+                    t.fromStation.city.toLowerCase().includes(q) ||
+                    t.fromStation.state.toLowerCase().includes(q) ||
+                    t.toStation.code.toLowerCase().includes(q) ||
+                    t.toStation.city.toLowerCase().includes(q) ||
+                    t.toStation.state.toLowerCase().includes(q) ||
+                    t.halts.some(
+                      h => h.stationCode.toLowerCase().includes(q) || h.stationName.toLowerCase().includes(q)
+                    ))
+                );
+              }).map(tr => (
+                <div
+                  key={tr.trainNumber}
+                  className="p-3.5 bg-white border border-slate-200 hover:border-blue-300 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono tabular-nums font-bold text-xs bg-blue-50 text-[#005288] border border-blue-200 px-2 py-0.5 rounded">
+                        #{tr.trainNumber}
+                      </span>
+                      <span className="font-bold text-sm text-slate-900">{tr.trainName}</span>
+                      <span className="text-[10px] font-bold uppercase text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                        {tr.type.replace('_', ' ')}
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-600 font-medium">
+                      <span className="font-bold text-slate-800">{tr.fromStation.name} ({tr.fromStation.code})</span>
+                      {' ➔ '}
+                      <span className="font-bold text-slate-800">{tr.toStation.name} ({tr.toStation.code})</span>
+                      <span className="text-slate-400 font-mono tabular-nums ml-2">
+                        · {tr.departureTime} – {tr.arrivalTime} ({tr.duration}) · {tr.distanceKm} km
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-500">
+                      Major Halts: {tr.halts.map(h => h.stationCode).join(' → ')}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    {onTrackLiveTrain && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowAllTrainsModal(false);
+                          onTrackLiveTrain(tr.trainNumber);
+                        }}
+                        className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-lg transition flex items-center gap-1 whitespace-nowrap shrink-0"
+                      >
+                        <Navigation className="w-3.5 h-3.5 text-[#005288]" />
+                        <span>Live GPS</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAllTrainsModal(false);
+                        if (onApplyAiPlanAndOpenSeatMap) {
+                          const topCls = tr.classes[0];
+                          onApplyAiPlanAndOpenSeatMap(
+                            tr.fromStation,
+                            tr.toStation,
+                            selectedQuota,
+                            tr.trainNumber,
+                            topCls?.coachClass || '3A',
+                            topCls?.currentFare || 1500
+                          );
+                        } else {
+                          onFromStationChange(tr.fromStation);
+                          onToStationChange(tr.toStation);
+                        }
+                      }}
+                      className="px-3.5 py-1.5 bg-[#F15A24] hover:bg-[#d84e1d] text-white text-xs font-bold rounded-lg transition whitespace-nowrap shrink-0"
+                    >
+                      Book & Select Seats
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Footer */}
+            <div className="p-3 bg-slate-100 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+              <span>All Indian Railway Zones Integrated (NR, WR, ER, SR, CR, SCR, SER, NFR, ECR, ECoR, KR, SWR, NWR)</span>
+              <button
+                type="button"
+                onClick={() => setShowAllTrainsModal(false)}
+                className="font-bold text-[#005288] hover:underline"
+              >
+                Close Explorer
+              </button>
+            </div>
           </div>
         </div>
       )}

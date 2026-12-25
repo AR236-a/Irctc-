@@ -683,9 +683,346 @@ export const ALL_INDIAN_STATIONS: Station[] = [
   { code: 'THVM', name: 'Thivim (North Goa Calangute/Baga Beaches)', city: 'Thivim / Mapusa', state: 'Goa', platforms: 2 },
   { code: 'VSG', name: 'Vasco-da-Gama Terminus', city: 'Vasco da Gama', state: 'Goa', platforms: 3 },
   { code: 'CNO', name: 'Canacona (Palolem Beach)', city: 'Canacona', state: 'Goa', platforms: 2 },
+  { code: 'PERN', name: 'Pernem (Arambol & Mandrem North Goa)', city: 'Pernem', state: 'Goa', platforms: 2 },
+  { code: 'SVM', name: 'Sanvordem Curchorem', city: 'Curchorem', state: 'Goa', platforms: 2 },
+  { code: 'QLM', name: 'Kulem (Dudhsagar Falls Junction)', city: 'Kulem', state: 'Goa', platforms: 3 },
 
-  // Union Territories
-  { code: 'PDY', name: 'Puducherry (Pondicherry French Quarter)', city: 'Puducherry', state: 'Puducherry UT', platforms: 3 }
+  // ============================================================================
+  // COMPLETE NORTHEAST INDIA EXPANSION (MEGHALAYA, MANIPUR, MIZORAM, NAGALAND, ARUNACHAL, SIKKIM, TRIPURA, ASSAM)
+  // ============================================================================
+  // Meghalaya
+  { code: 'MNDH', name: 'Mendipathar (Meghalaya State Railhead)', city: 'Mendipathar / North Garo Hills', state: 'Meghalaya', platforms: 2 },
+  { code: 'SHLG', name: 'Shillong Out Agency (via Guwahati Railhead)', city: 'Shillong', state: 'Meghalaya', platforms: 2 },
+  // Manipur
+  { code: 'JRBM', name: 'Jiribam Railway Station', city: 'Jiribam', state: 'Manipur', platforms: 3 },
+  { code: 'KNSG', name: 'Khongsang (Imphal Line New Terminal)', city: 'Khongsang / Tamenglong', state: 'Manipur', platforms: 3 },
+  { code: 'VNGP', name: 'Vangaichungpao', city: 'Jiribam', state: 'Manipur', platforms: 2 },
+  { code: 'RNGL', name: 'Rani Gaidinliu (Kaimai Road)', city: 'Tamenglong', state: 'Manipur', platforms: 2 },
+  { code: 'IMPH', name: 'Imphal Capital Terminal (NFR Project)', city: 'Imphal', state: 'Manipur', platforms: 4 },
+  // Mizoram
+  { code: 'BHRB', name: 'Bairabi Junction (Mizoram Railhead)', city: 'Bairabi / Kolasib', state: 'Mizoram', platforms: 3 },
+  { code: 'SRNG', name: 'Sairang (Aizawl Capital Railhead)', city: 'Aizawl / Sairang', state: 'Mizoram', platforms: 3 },
+  { code: 'HRTK', name: 'Hortoki', city: 'Kolasib', state: 'Mizoram', platforms: 2 },
+  { code: 'KAWN', name: 'Kawnpui', city: 'Kolasib', state: 'Mizoram', platforms: 2 },
+  { code: 'MUAL', name: 'Mualkhang', city: 'Aizawl', state: 'Mizoram', platforms: 2 },
+  // Nagaland
+  { code: 'SKHV', name: 'Shokhuvi (Dhansiri-Zubza Kohima Line)', city: 'Chümoukedima / Dimapur', state: 'Nagaland', platforms: 3 },
+  { code: 'ZBZA', name: 'Zubza (Kohima Capital Railhead)', city: 'Kohima', state: 'Nagaland', platforms: 3 },
+  // Arunachal Pradesh
+  { code: 'BHLP', name: 'Bhalukpong (Kameng Gateway)', city: 'Bhalukpong / Tawang Route', state: 'Arunachal Pradesh', platforms: 2 },
+  { code: 'MZS', name: 'Murkongselek (Pasighat Railhead)', city: 'Jonai / Pasighat', state: 'Arunachal Pradesh', platforms: 3 },
+  { code: 'GMP', name: 'Gumto', city: 'Papum Pare', state: 'Arunachal Pradesh', platforms: 2 },
+  // Sikkim
+  { code: 'RNPO', name: 'Rangpo (Sikkim Gateway Railhead)', city: 'Rangpo / Pakyong', state: 'Sikkim', platforms: 3 },
+  { code: 'SVK', name: 'Sivok (Sevoke Sikkim-Darjeeling Link)', city: 'Sevoke', state: 'Sikkim', platforms: 3 },
+  // Tripura
+  { code: 'SBBR', name: 'Sabroom (Southernmost Tripura Border Terminal)', city: 'Sabroom', state: 'Tripura', platforms: 3 },
+  { code: 'UDPU', name: 'Udaipur Tripura (Tripura Sundari Temple)', city: 'Udaipur', state: 'Tripura', platforms: 2 },
+  { code: 'ABSA', name: 'Ambassa', city: 'Dhalai', state: 'Tripura', platforms: 3 },
+  { code: 'KUGT', name: 'Kumarghat', city: 'Unakoti', state: 'Tripura', platforms: 2 },
+  { code: 'BLNI', name: 'Belonia', city: 'South Tripura', state: 'Tripura', platforms: 2 },
+  // Assam Additional
+  { code: 'RNY', name: 'Rangiya Junction', city: 'Rangiya', state: 'Assam', platforms: 5 },
+  { code: 'NBQ', name: 'New Bongaigaon Junction', city: 'Bongaigaon', state: 'Assam', platforms: 5 },
+  { code: 'GLPT', name: 'Goalpara Town', city: 'Goalpara', state: 'Assam', platforms: 3 },
+  { code: 'KOJ', name: 'Kokrajhar', city: 'Kokrajhar', state: 'Assam', platforms: 3 },
+  { code: 'TZTB', name: 'Dekargaon (Tezpur)', city: 'Tezpur', state: 'Assam', platforms: 2 },
+  { code: 'NLP', name: 'North Lakhimpur', city: 'Lakhimpur', state: 'Assam', platforms: 3 },
+  { code: 'Dhem', name: 'Dhemaji', city: 'Dhemaji', state: 'Assam', platforms: 2 },
+  { code: 'SLGR', name: 'Simaluguri Junction (Sivasagar)', city: 'Sivasagar', state: 'Assam', platforms: 3 },
+  { code: 'MXN', name: 'Mariani Junction', city: 'Jorhat', state: 'Assam', platforms: 4 },
+  { code: 'DPU', name: 'Diphu (Karbi Anglong)', city: 'Diphu', state: 'Assam', platforms: 3 },
+  { code: 'NHGJ', name: 'New Haflong (Dima Hasao Hill Station)', city: 'Haflong', state: 'Assam', platforms: 3 },
+  { code: 'BPB', name: 'Badarpur Junction', city: 'Karimganj', state: 'Assam', platforms: 4 },
+  { code: 'KXJ', name: 'Karimganj Junction', city: 'Karimganj', state: 'Assam', platforms: 3 },
+
+  // ============================================================================
+  // JAMMU & KASHMIR (USBRL CHENAB BRIDGE LINE), LADAKH, HIMACHAL & UTTARAKHAND
+  // ============================================================================
+  { code: 'SGLD', name: 'Sangaldan (USBRL Chenab Valley)', city: 'Ramban', state: 'Jammu and Kashmir', platforms: 3 },
+  { code: 'RASI', name: 'Reasi (World Highest Chenab Rail Bridge)', city: 'Reasi', state: 'Jammu and Kashmir', platforms: 3 },
+  { code: 'QAZG', name: 'Qazigund (Pir Panjal Tunnel Gateway)', city: 'Kulgam / Anantnag', state: 'Jammu and Kashmir', platforms: 2 },
+  { code: 'ANT', name: 'Anantnag', city: 'Anantnag', state: 'Jammu and Kashmir', platforms: 2 },
+  { code: 'AWP', name: 'Awantipura', city: 'Pulwama', state: 'Jammu and Kashmir', platforms: 2 },
+  { code: 'BDGM', name: 'Budgam (Kashmir Valley Depot Hub)', city: 'Budgam', state: 'Jammu and Kashmir', platforms: 3 },
+  { code: 'SOPR', name: 'Sopore', city: 'Baramulla', state: 'Jammu and Kashmir', platforms: 2 },
+  { code: 'LEH', name: 'Leh Bilaspur-Manali-Leh Terminal (Surveyed Rail Outpost)', city: 'Leh', state: 'Ladakh UT', platforms: 2 },
+  { code: 'KRGL', name: 'Kargil Outpost Station', city: 'Kargil', state: 'Ladakh UT', platforms: 2 },
+  { code: 'DLPC', name: 'Daulatpur Chowk', city: 'Una', state: 'Himachal Pradesh', platforms: 2 },
+  { code: 'SOL', name: 'Solan (Kalka-Shimla Heritage Line)', city: 'Solan', state: 'Himachal Pradesh', platforms: 2 },
+  { code: 'DMP', name: 'Dharampur Himachal', city: 'Solan', state: 'Himachal Pradesh', platforms: 2 },
+  { code: 'PLMX', name: 'Palampur Himachal (Kangra Valley Railway)', city: 'Palampur', state: 'Himachal Pradesh', platforms: 2 },
+  { code: 'KGRA', name: 'Kangra Mandir', city: 'Kangra', state: 'Himachal Pradesh', platforms: 2 },
+  { code: 'JWLS', name: 'Jawalamukhi Road', city: 'Kangra', state: 'Himachal Pradesh', platforms: 2 },
+  { code: 'RMU', name: 'Rampur Junction', city: 'Rampur', state: 'Uttar Pradesh', platforms: 4 },
+  { code: 'KPV', name: 'Kashipur Junction (Jim Corbett)', city: 'Kashipur', state: 'Uttarakhand', platforms: 3 },
+  { code: 'RMR', name: 'Ramnagar (Jim Corbett National Park)', city: 'Ramnagar', state: 'Uttarakhand', platforms: 3 },
+  { code: 'TPZ', name: 'Tanakpur (Purnagiri & Kailash Gateway)', city: 'Champawat', state: 'Uttarakhand', platforms: 3 },
+  { code: 'KTW', name: 'Kotdwar (Lansdowne Gateway)', city: 'Pauri Garhwal', state: 'Uttarakhand', platforms: 2 },
+
+  // ============================================================================
+  // UNION TERRITORIES (PUDUCHERRY, DAMAN & DIU, DADRA, ANDAMAN, LAKSHADWEEP)
+  // ============================================================================
+  { code: 'PDY', name: 'Puducherry (Pondicherry French Quarter)', city: 'Puducherry', state: 'Puducherry UT', platforms: 3 },
+  { code: 'VM', name: 'Villupuram Junction (Puducherry Link)', city: 'Villupuram / Puducherry', state: 'Puducherry UT', platforms: 6 },
+  { code: 'KIK', name: 'Karaikal (Nagore-Velankanni Corridor)', city: 'Karaikal', state: 'Puducherry UT', platforms: 3 },
+  { code: 'MYP', name: 'Mahe (Malabar Coast)', city: 'Mahe', state: 'Puducherry UT', platforms: 2 },
+  { code: 'VAPI', name: 'Vapi (Daman & Silvassa Railhead)', city: 'Vapi / Daman / Silvassa', state: 'Dadra & Nagar Haveli and Daman & Diu', platforms: 4 },
+  { code: 'DMN', name: 'Daman Coastal Out Agency (via Vapi)', city: 'Daman', state: 'Dadra & Nagar Haveli and Daman & Diu', platforms: 2 },
+  { code: 'SLV', name: 'Silvassa Rail Hub (via Vapi)', city: 'Silvassa', state: 'Dadra & Nagar Haveli and Daman & Diu', platforms: 2 },
+  { code: 'IXZ', name: 'Sri Vijaya Puram (Port Blair Intermodal Terminal)', city: 'Port Blair', state: 'Andaman and Nicobar Islands', platforms: 2 },
+  { code: 'KVT', name: 'Kavaratti (Ernakulam-Lakshadweep Ship-Rail Link)', city: 'Kavaratti', state: 'Lakshadweep', platforms: 2 },
+
+  // ============================================================================
+  // ALL-INDIA DISTRICT HEADQUARTERS & HIGH-TRAFFIC JUNCTIONS
+  // ============================================================================
+  // Uttar Pradesh Additional District Hubs
+  { code: 'ETW', name: 'Etawah Junction', city: 'Etawah', state: 'Uttar Pradesh', platforms: 5 },
+  { code: 'TDL', name: 'Tundla Junction (Agra-Firozabad)', city: 'Tundla / Firozabad', state: 'Uttar Pradesh', platforms: 7 },
+  { code: 'FZD', name: 'Firozabad', city: 'Firozabad', state: 'Uttar Pradesh', platforms: 4 },
+  { code: 'HRI', name: 'Hardoi', city: 'Hardoi', state: 'Uttar Pradesh', platforms: 4 },
+  { code: 'ON', name: 'Unnao Junction', city: 'Unnao', state: 'Uttar Pradesh', platforms: 5 },
+  { code: 'RBL', name: 'Rae Bareli Junction', city: 'Rae Bareli', state: 'Uttar Pradesh', platforms: 4 },
+  { code: 'PBH', name: 'Pratapgarh Junction (Maa Belha Devi Dham)', city: 'Pratapgarh', state: 'Uttar Pradesh', platforms: 5 },
+  { code: 'JNU', name: 'Jaunpur Junction', city: 'Jaunpur', state: 'Uttar Pradesh', platforms: 5 },
+  { code: 'JOP', name: 'Jaunpur City', city: 'Jaunpur', state: 'Uttar Pradesh', platforms: 3 },
+  { code: 'AMH', name: 'Azamgarh', city: 'Azamgarh', state: 'Uttar Pradesh', platforms: 3 },
+  { code: 'MAU', name: 'Mau Junction', city: 'Mau', state: 'Uttar Pradesh', platforms: 4 },
+  { code: 'BUI', name: 'Ballia', city: 'Ballia', state: 'Uttar Pradesh', platforms: 4 },
+  { code: 'GCT', name: 'Ghazipur City', city: 'Ghazipur', state: 'Uttar Pradesh', platforms: 4 },
+  { code: 'DEOS', name: 'Deoria Sadar', city: 'Deoria', state: 'Uttar Pradesh', platforms: 3 },
+  { code: 'BST', name: 'Basti', city: 'Basti', state: 'Uttar Pradesh', platforms: 4 },
+  { code: 'KLD', name: 'Khalilabad (Sant Kabir Nagar)', city: 'Sant Kabir Nagar', state: 'Uttar Pradesh', platforms: 3 },
+  { code: 'SLN', name: 'Sultanpur Junction', city: 'Sultanpur', state: 'Uttar Pradesh', platforms: 4 },
+  { code: 'AME', name: 'Amethi', city: 'Amethi', state: 'Uttar Pradesh', platforms: 3 },
+  { code: 'BNDA', name: 'Banda Junction', city: 'Banda', state: 'Uttar Pradesh', platforms: 3 },
+  { code: 'CKTD', name: 'Chitrakootdham Karwi', city: 'Chitrakoot', state: 'Uttar Pradesh', platforms: 3 },
+  { code: 'MBA', name: 'Mahoba Junction (Khajuraho Link)', city: 'Mahoba', state: 'Uttar Pradesh', platforms: 3 },
+  { code: 'ORAI', name: 'Orai (Jalaun)', city: 'Orai', state: 'Uttar Pradesh', platforms: 3 },
+  { code: 'LAR', name: 'Lalitpur Junction', city: 'Lalitpur', state: 'Uttar Pradesh', platforms: 4 },
+  { code: 'MZP', name: 'Mirzapur (Vindhyachal)', city: 'Mirzapur', state: 'Uttar Pradesh', platforms: 3 },
+  { code: 'BDL', name: 'Vindhyachal', city: 'Mirzapur', state: 'Uttar Pradesh', platforms: 3 },
+  { code: 'RBGJ', name: 'Robertsganj (Sonbhadra)', city: 'Sonbhadra', state: 'Uttar Pradesh', platforms: 2 },
+  { code: 'CPU', name: 'Chopan Junction', city: 'Sonbhadra', state: 'Uttar Pradesh', platforms: 4 },
+  { code: 'FBD', name: 'Farrukhabad Junction', city: 'Farrukhabad', state: 'Uttar Pradesh', platforms: 5 },
+  { code: 'KJN', name: 'Kannauj (Perfume City)', city: 'Kannauj', state: 'Uttar Pradesh', platforms: 2 },
+  { code: 'MNV', name: 'Mainpuri Junction', city: 'Mainpuri', state: 'Uttar Pradesh', platforms: 2 },
+  { code: 'HPU', name: 'Hapur Junction', city: 'Hapur', state: 'Uttar Pradesh', platforms: 5 },
+  { code: 'BUL', name: 'Bulandshahr', city: 'Bulandshahr', state: 'Uttar Pradesh', platforms: 2 },
+  { code: 'BJO', name: 'Bijnor', city: 'Bijnor', state: 'Uttar Pradesh', platforms: 2 },
+  { code: 'NBD', name: 'Najibabad Junction', city: 'Bijnor', state: 'Uttar Pradesh', platforms: 4 },
+  { code: 'SHM', name: 'Shalimar (Kolkata Howrah Twin)', city: 'Howrah / Kolkata', state: 'West Bengal', platforms: 5 },
+
+  // Bihar & Jharkhand Additional District Hubs
+  { code: 'JHD', name: 'Jehanabad', city: 'Jehanabad', state: 'Bihar', platforms: 3 },
+  { code: 'NWD', name: 'Nawada', city: 'Nawada', state: 'Bihar', platforms: 2 },
+  { code: 'RGD', name: 'Rajgir (Nalanda Buddhist Circuit)', city: 'Rajgir / Nalanda', state: 'Bihar', platforms: 3 },
+  { code: 'BEHS', name: 'Bihar Sharif Junction', city: 'Nalanda', state: 'Bihar', platforms: 3 },
+  { code: 'LKR', name: 'Luckeesarai Junction', city: 'Lakhisarai', state: 'Bihar', platforms: 4 },
+  { code: 'JMU', name: 'Jamui', city: 'Jamui', state: 'Bihar', platforms: 3 },
+  { code: 'BGS', name: 'Begusarai', city: 'Begusarai', state: 'Bihar', platforms: 3 },
+  { code: 'KGG', name: 'Khagaria Junction', city: 'Khagaria', state: 'Bihar', platforms: 4 },
+  { code: 'MNE', name: 'Mansi Junction', city: 'Khagaria', state: 'Bihar', platforms: 4 },
+  { code: 'NNA', name: 'Naugachia', city: 'Bhagalpur', state: 'Bihar', platforms: 3 },
+  { code: 'PRNA', name: 'Purnea Junction', city: 'Purnia', state: 'Bihar', platforms: 3 },
+  { code: 'KNE', name: 'Kishanganj (Chicken Neck Corridor)', city: 'Kishanganj', state: 'Bihar', platforms: 3 },
+  { code: 'ARR', name: 'Araria Court', city: 'Araria', state: 'Bihar', platforms: 2 },
+  { code: 'FBG', name: 'Forbesganj Junction', city: 'Araria', state: 'Bihar', platforms: 3 },
+  { code: 'SUP', name: 'Supaul', city: 'Supaul', state: 'Bihar', platforms: 2 },
+  { code: 'MBI', name: 'Madhubani (Mithila Art Hub)', city: 'Madhubani', state: 'Bihar', platforms: 3 },
+  { code: 'JYG', name: 'Jaynagar (India-Nepal Border Terminal)', city: 'Madhubani', state: 'Bihar', platforms: 4 },
+  { code: 'SMI', name: 'Sitamarhi Junction', city: 'Sitamarhi', state: 'Bihar', platforms: 5 },
+  { code: 'RXL', name: 'Raxaul Junction (Birgunj Nepal Gateway)', city: 'East Champaran', state: 'Bihar', platforms: 4 },
+  { code: 'BTH', name: 'Bettiah (West Champaran)', city: 'Bettiah', state: 'Bihar', platforms: 3 },
+  { code: 'NKE', name: 'Narkatiaganj Junction', city: 'West Champaran', state: 'Bihar', platforms: 5 },
+  { code: 'SV', name: 'Siwan Junction', city: 'Siwan', state: 'Bihar', platforms: 4 },
+  { code: 'GPE', name: 'Gopalganj (Thawe Junction)', city: 'Gopalganj', state: 'Bihar', platforms: 3 },
+  { code: 'BBU', name: 'Bhabua Road (Kaimur)', city: 'Kaimur', state: 'Bihar', platforms: 3 },
+  { code: 'DOS', name: 'Dehri On Sone', city: 'Rohtas', state: 'Bihar', platforms: 5 },
+  { code: 'AUBR', name: 'Anugraha Narayan Road (Aurangabad Bihar)', city: 'Aurangabad', state: 'Bihar', platforms: 3 },
+  { code: 'GMO', name: 'NSC Bose Gomoh Junction', city: 'Dhanbad', state: 'Jharkhand', platforms: 5 },
+  { code: 'CRP', name: 'Chandrapura Junction', city: 'Bokaro', state: 'Jharkhand', platforms: 3 },
+  { code: 'BRKA', name: 'Barkakana Junction (Ramgarh)', city: 'Ramgarh', state: 'Jharkhand', platforms: 5 },
+  { code: 'DTO', name: 'Daltonganj (Palamu Tiger Reserve)', city: 'Medininagar', state: 'Jharkhand', platforms: 3 },
+  { code: 'GHD', name: 'Garhwa Road Junction', city: 'Garhwa', state: 'Jharkhand', platforms: 4 },
+  { code: 'CKP', name: 'Chakradharpur', city: 'West Singhbhum', state: 'Jharkhand', platforms: 4 },
+  { code: 'SBG', name: 'Sahibganj Junction', city: 'Sahibganj', state: 'Jharkhand', platforms: 3 },
+  { code: 'PKR', name: 'Pakur', city: 'Pakur', state: 'Jharkhand', platforms: 3 },
+
+  // Maharashtra, Gujarat, MP, Chhattisgarh & Rajasthan Additional Hubs
+  { code: 'PNVL', name: 'Panvel Junction (Navi Mumbai & Konkan Hub)', city: 'Navi Mumbai', state: 'Maharashtra', platforms: 7 },
+  { code: 'ROHA', name: 'Roha (Konkan Railway Origin)', city: 'Raigad', state: 'Maharashtra', platforms: 3 },
+  { code: 'CHI', name: 'Chiplun', city: 'Ratnagiri', state: 'Maharashtra', platforms: 2 },
+  { code: 'KKW', name: 'Kankavali (Sindhudurg)', city: 'Sindhudurg', state: 'Maharashtra', platforms: 2 },
+  { code: 'SWV', name: 'Sawantwadi Road', city: 'Sindhudurg', state: 'Maharashtra', platforms: 2 },
+  { code: 'LNL', name: 'Lonavala (Ghat Hill Station)', city: 'Lonavala', state: 'Maharashtra', platforms: 3 },
+  { code: 'DD', name: 'Daund Junction', city: 'Pune', state: 'Maharashtra', platforms: 6 },
+  { code: 'ANG', name: 'Ahilyanagar (Ahmednagar)', city: 'Ahilyanagar', state: 'Maharashtra', platforms: 3 },
+  { code: 'KPG', name: 'Kopargaon (Shirdi Gateway)', city: 'Kopargaon', state: 'Maharashtra', platforms: 3 },
+  { code: 'MMR', name: 'Manmad Junction', city: 'Nashik', state: 'Maharashtra', platforms: 6 },
+  { code: 'CSN', name: 'Chalisgaon Junction', city: 'Jalgaon', state: 'Maharashtra', platforms: 4 },
+  { code: 'MZR', name: 'Murtizapur Junction', city: 'Akola', state: 'Maharashtra', platforms: 4 },
+  { code: 'BD', name: 'Badnera Junction (Amravati)', city: 'Amravati', state: 'Maharashtra', platforms: 4 },
+  { code: 'SEGM', name: 'Sewagram Junction', city: 'Wardha', state: 'Maharashtra', platforms: 4 },
+  { code: 'BPQ', name: 'Balharshah Junction (Tadoba Gateway)', city: 'Chandrapur', state: 'Maharashtra', platforms: 5 },
+  { code: 'G', name: 'Gondia Junction', city: 'Gondia', state: 'Maharashtra', platforms: 5 },
+  { code: 'LUR', name: 'Latur', city: 'Latur', state: 'Maharashtra', platforms: 3 },
+  { code: 'PBN', name: 'Parbhani Junction', city: 'Parbhani', state: 'Maharashtra', platforms: 4 },
+  { code: 'J', name: 'Jalna', city: 'Jalna', state: 'Maharashtra', platforms: 3 },
+  { code: 'STR', name: 'Satara', city: 'Satara', state: 'Maharashtra', platforms: 3 },
+  { code: 'SLI', name: 'Sangli', city: 'Sangli', state: 'Maharashtra', platforms: 3 },
+  { code: 'BL', name: 'Valsad', city: 'Valsad', state: 'Gujarat', platforms: 5 },
+  { code: 'NVS', name: 'Navsari', city: 'Navsari', state: 'Gujarat', platforms: 3 },
+  { code: 'BH', name: 'Bharuch Junction', city: 'Bharuch', state: 'Gujarat', platforms: 5 },
+  { code: 'AKV', name: 'Ankleshwar Junction', city: 'Bharuch', state: 'Gujarat', platforms: 4 },
+  { code: 'ND', name: 'Nadiad Junction', city: 'Kheda', state: 'Gujarat', platforms: 4 },
+  { code: 'GDA', name: 'Godhra Junction', city: 'Panchmahal', state: 'Gujarat', platforms: 4 },
+  { code: 'MSH', name: 'Mahesana Junction', city: 'Mehsana', state: 'Gujarat', platforms: 6 },
+  { code: 'PNU', name: 'Palanpur Junction', city: 'Banaskantha', state: 'Gujarat', platforms: 5 },
+  { code: 'SIOB', name: 'Samakhiali Junction (Rann of Kutch)', city: 'Kutch', state: 'Gujarat', platforms: 3 },
+  { code: 'JND', name: 'Junagadh Junction (Gir National Park)', city: 'Junagadh', state: 'Gujarat', platforms: 3 },
+  { code: 'PBR', name: 'Porbandar', city: 'Porbandar', state: 'Gujarat', platforms: 3 },
+  { code: 'SUNR', name: 'Surendranagar Junction', city: 'Surendranagar', state: 'Gujarat', platforms: 4 },
+  { code: 'CNA', name: 'Chanderiya (Chittorgarh)', city: 'Chittorgarh', state: 'Rajasthan', platforms: 3 },
+  { code: 'BHL', name: 'Bhilwara', city: 'Bhilwara', state: 'Rajasthan', platforms: 3 },
+  { code: 'AWR', name: 'Alwar Junction (Sariska Tiger Reserve)', city: 'Alwar', state: 'Rajasthan', platforms: 3 },
+  { code: 'BTE', name: 'Bharatpur Junction (Keoladeo Bird Sanctuary)', city: 'Bharatpur', state: 'Rajasthan', platforms: 5 },
+  { code: 'SGNR', name: 'Shri Ganganagar Junction', city: 'Sri Ganganagar', state: 'Rajasthan', platforms: 4 },
+  { code: 'HMH', name: 'Hanumangarh Junction', city: 'Hanumangarh', state: 'Rajasthan', platforms: 4 },
+  { code: 'CUR', name: 'Churu Junction', city: 'Churu', state: 'Rajasthan', platforms: 3 },
+  { code: 'SIKR', name: 'Sikar Junction (Khatu Shyam Ji Gateway)', city: 'Sikar', state: 'Rajasthan', platforms: 4 },
+  { code: 'NGO', name: 'Nagaur', city: 'Nagaur', state: 'Rajasthan', platforms: 2 },
+  { code: 'PMY', name: 'Pali Marwar', city: 'Pali', state: 'Rajasthan', platforms: 2 },
+  { code: 'BME', name: 'Barmer', city: 'Barmer', state: 'Rajasthan', platforms: 3 },
+  { code: 'BINA', name: 'Bina Junction', city: 'Sagar', state: 'Madhya Pradesh', platforms: 6 },
+  { code: 'SGO', name: 'Saugor (Sagar)', city: 'Sagar', state: 'Madhya Pradesh', platforms: 2 },
+  { code: 'DMO', name: 'Damoh', city: 'Damoh', state: 'Madhya Pradesh', platforms: 3 },
+  { code: 'PPI', name: 'Pipariya (Pachmarhi Hill Station)', city: 'Narmadapuram', state: 'Madhya Pradesh', platforms: 3 },
+  { code: 'NDPM', name: 'Narmadapuram (Hoshangabad)', city: 'Narmadapuram', state: 'Madhya Pradesh', platforms: 2 },
+  { code: 'BZU', name: 'Betul', city: 'Betul', state: 'Madhya Pradesh', platforms: 3 },
+  { code: 'CWA', name: 'Chhindwara Junction', city: 'Chhindwara', state: 'Madhya Pradesh', platforms: 4 },
+  { code: 'NAD', name: 'Nagda Junction', city: 'Ujjain', state: 'Madhya Pradesh', platforms: 5 },
+  { code: 'MDS', name: 'Mandsaur', city: 'Mandsaur', state: 'Madhya Pradesh', platforms: 2 },
+  { code: 'NMH', name: 'Nimach (Neemuch)', city: 'Neemuch', state: 'Madhya Pradesh', platforms: 2 },
+  { code: 'GUNA', name: 'Guna Junction', city: 'Guna', state: 'Madhya Pradesh', platforms: 3 },
+  { code: 'MOR', name: 'Morena', city: 'Morena', state: 'Madhya Pradesh', platforms: 3 },
+  { code: 'BHS', name: 'Vidisha (Sanchi Stupa Gateway)', city: 'Vidisha', state: 'Madhya Pradesh', platforms: 4 },
+  { code: 'BYT', name: 'Bhatapara', city: 'Baloda Bazar', state: 'Chhattisgarh', platforms: 4 },
+  { code: 'CPH', name: 'Champa Junction', city: 'Janjgir-Champa', state: 'Chhattisgarh', platforms: 4 },
+  { code: 'RIG', name: 'Raigarh', city: 'Raigarh', state: 'Chhattisgarh', platforms: 3 },
+  { code: 'AMB', name: 'Ambikapur (Surguja)', city: 'Ambikapur', state: 'Chhattisgarh', platforms: 2 },
+  { code: 'RJN', name: 'Rajnandgaon', city: 'Rajnandgaon', state: 'Chhattisgarh', platforms: 4 },
+
+  // South India & Odisha Additional District Hubs
+  { code: 'JJKR', name: 'Jajpur Keonjhar Road', city: 'Jajpur', state: 'Odisha', platforms: 3 },
+  { code: 'DKL', name: 'Dhenkanal', city: 'Dhenkanal', state: 'Odisha', platforms: 3 },
+  { code: 'ANGL', name: 'Angul', city: 'Angul', state: 'Odisha', platforms: 4 },
+  { code: 'BLGR', name: 'Balangir Junction', city: 'Balangir', state: 'Odisha', platforms: 3 },
+  { code: 'TLHR', name: 'Talcher', city: 'Angul', state: 'Odisha', platforms: 3 },
+  { code: 'PRDP', name: 'Paradeep Port Station', city: 'Jagatsinghpur', state: 'Odisha', platforms: 2 },
+  { code: 'PSA', name: 'Palasa', city: 'Srikakulam', state: 'Andhra Pradesh', platforms: 4 },
+  { code: 'CHE', name: 'Srikakulam Road', city: 'Srikakulam', state: 'Andhra Pradesh', platforms: 4 },
+  { code: 'EE', name: 'Eluru', city: 'Eluru', state: 'Andhra Pradesh', platforms: 3 },
+  { code: 'BVRM', name: 'Bhimavaram Town', city: 'West Godavari', state: 'Andhra Pradesh', platforms: 3 },
+  { code: 'MTM', name: 'Machilipatnam', city: 'Krishna', state: 'Andhra Pradesh', platforms: 3 },
+  { code: 'CLX', name: 'Chirala', city: 'Bapatla', state: 'Andhra Pradesh', platforms: 3 },
+  { code: 'NDL', name: 'Nandyal Junction', city: 'Nandyal', state: 'Andhra Pradesh', platforms: 4 },
+  { code: 'DHNE', name: 'Dhone Junction', city: 'Nandyal', state: 'Andhra Pradesh', platforms: 4 },
+  { code: 'HX', name: 'Kadapa (Cuddapah)', city: 'Kadapa', state: 'Andhra Pradesh', platforms: 4 },
+  { code: 'PAK', name: 'Pakala Junction', city: 'Tirupati', state: 'Andhra Pradesh', platforms: 4 },
+  { code: 'DKJ', name: 'Dornakal Junction', city: 'Mahabubabad', state: 'Telangana', platforms: 4 },
+  { code: 'RDM', name: 'Ramagundam', city: 'Peddapalli', state: 'Telangana', platforms: 3 },
+  { code: 'MCI', name: 'Mancherial', city: 'Mancherial', state: 'Telangana', platforms: 3 },
+  { code: 'ADB', name: 'Adilabad', city: 'Adilabad', state: 'Telangana', platforms: 3 },
+  { code: 'MBNR', name: 'Mahbubnagar', city: 'Mahbubnagar', state: 'Telangana', platforms: 4 },
+  { code: 'NLDA', name: 'Nalgonda', city: 'Nalgonda', state: 'Telangana', platforms: 3 },
+  { code: 'VKB', name: 'Vikarabad Junction', city: 'Vikarabad', state: 'Telangana', platforms: 4 },
+  { code: 'JTJ', name: 'Jolarpettai Junction', city: 'Tirupattur', state: 'Tamil Nadu', platforms: 5 },
+  { code: 'AJJ', name: 'Arakkonam Junction', city: 'Ranipet', state: 'Tamil Nadu', platforms: 8 },
+  { code: 'CGL', name: 'Chengalpattu Junction', city: 'Chengalpattu', state: 'Tamil Nadu', platforms: 8 },
+  { code: 'KPD', name: 'Katpadi Junction (Vellore CMC & VIT)', city: 'Vellore', state: 'Tamil Nadu', platforms: 5 },
+  { code: 'DG', name: 'Dindigul Junction (Kodaikanal Gateway)', city: 'Dindigul', state: 'Tamil Nadu', platforms: 5 },
+  { code: 'CVP', name: 'Kovilpatti', city: 'Thoothukudi', state: 'Tamil Nadu', platforms: 3 },
+  { code: 'SCT', name: 'Sengottai (Courtallam Waterfalls)', city: 'Tenkasi', state: 'Tamil Nadu', platforms: 4 },
+  { code: 'TSI', name: 'Tenkasi Junction', city: 'Tenkasi', state: 'Tamil Nadu', platforms: 3 },
+  { code: 'TNM', name: 'Tiruvannamalai (Arunachaleswarar Temple)', city: 'Tiruvannamalai', state: 'Tamil Nadu', platforms: 4 },
+  { code: 'CDM', name: 'Chidambaram (Nataraja Temple)', city: 'Cuddalore', state: 'Tamil Nadu', platforms: 4 },
+  { code: 'MV', name: 'Mayiladuthurai Junction', city: 'Mayiladuthurai', state: 'Tamil Nadu', platforms: 5 },
+  { code: 'NGT', name: 'Nagapattinam Junction (Velankanni Link)', city: 'Nagapattinam', state: 'Tamil Nadu', platforms: 3 },
+  { code: 'VLKN', name: 'Velankanni Basilica Station', city: 'Nagapattinam', state: 'Tamil Nadu', platforms: 2 },
+  { code: 'UAM', name: 'Udagamandalam (Ooty Nilgiri Mountain Toy Train)', city: 'Ooty / Nilgiris', state: 'Tamil Nadu', platforms: 2 },
+  { code: 'MTP', name: 'Mettupalayam (Ooty NMR Base Station)', city: 'Coimbatore', state: 'Tamil Nadu', platforms: 2 },
+  { code: 'P Poll', name: 'Pollachi Junction', city: 'Coimbatore', state: 'Tamil Nadu', platforms: 3 },
+  { code: 'KRR', name: 'Karur Junction', city: 'Karur', state: 'Tamil Nadu', platforms: 5 },
+  { code: 'NMKL', name: 'Namakkal', city: 'Namakkal', state: 'Tamil Nadu', platforms: 3 },
+  { code: 'DPI', name: 'Dharmapuri', city: 'Dharmapuri', state: 'Tamil Nadu', platforms: 3 },
+  { code: 'HSRA', name: 'Hosur (Electronic City Corridor)', city: 'Krishnagiri', state: 'Tamil Nadu', platforms: 3 },
+  { code: 'MYA', name: 'Mandya', city: 'Mandya', state: 'Karnataka', platforms: 3 },
+  { code: 'TK', name: 'Tumakuru (Tumkur)', city: 'Tumakuru', state: 'Karnataka', platforms: 3 },
+  { code: 'ASK', name: 'Arsikere Junction', city: 'Hassan', state: 'Karnataka', platforms: 4 },
+  { code: 'RRB', name: 'Birur Junction', city: 'Chikkamagaluru', state: 'Karnataka', platforms: 3 },
+  { code: 'CMGR', name: 'Chikkamagaluru (Coffee Hills)', city: 'Chikkamagaluru', state: 'Karnataka', platforms: 2 },
+  { code: 'HPT', name: 'Hosapete Junction (Hampi UNESCO Heritage)', city: 'Vijayanagara / Hampi', state: 'Karnataka', platforms: 4 },
+  { code: 'GDG', name: 'Gadag Junction', city: 'Gadag', state: 'Karnataka', platforms: 4 },
+  { code: 'BGK', name: 'Bagalkot (Badami Caves)', city: 'Bagalkot', state: 'Karnataka', platforms: 3 },
+  { code: 'BDRL', name: 'Byndoor Mookambika Road', city: 'Udupi', state: 'Karnataka', platforms: 2 },
+  { code: 'MRDW', name: 'Murdeshwar (Shiva Statue Coast)', city: 'Uttara Kannada', state: 'Karnataka', platforms: 2 },
+  { code: 'GOK', name: 'Gokarna Road', city: 'Uttara Kannada', state: 'Karnataka', platforms: 2 },
+  { code: 'BIDR', name: 'Bidar', city: 'Bidar', state: 'Karnataka', platforms: 3 },
+  { code: 'YG', name: 'Yadgir', city: 'Yadgir', state: 'Karnataka', platforms: 2 },
+  { code: 'SRR', name: 'Shoranur Junction (Kerala Rail Crossroads)', city: 'Palakkad', state: 'Kerala', platforms: 7 },
+  { code: 'TIR', name: 'Tirur', city: 'Malappuram', state: 'Kerala', platforms: 3 },
+  { code: 'BDJ', name: 'Vadakara', city: 'Kozhikode', state: 'Kerala', platforms: 3 },
+  { code: 'TLY', name: 'Thalassery', city: 'Kannur', state: 'Kerala', platforms: 2 },
+  { code: 'PAY', name: 'Payyanur', city: 'Kannur', state: 'Kerala', platforms: 3 },
+  { code: 'AWY', name: 'Aluva (Kochi Airport & Munnar Gateway)', city: 'Kochi', state: 'Kerala', platforms: 3 },
+  { code: 'AFK', name: 'Angamaly for Kalady', city: 'Ernakulam', state: 'Kerala', platforms: 3 },
+  { code: 'CGY', name: 'Changanassery (Kuttanad)', city: 'Kottayam', state: 'Kerala', platforms: 3 },
+  { code: 'TRVL', name: 'Tiruvalla', city: 'Pathanamthitta', state: 'Kerala', platforms: 3 },
+  { code: 'CNGR', name: 'Chengannur (Sabarimala Pilgrim Base Hub)', city: 'Alappuzha / Sabarimala', state: 'Kerala', platforms: 3 },
+  { code: 'KYJ', name: 'Kayamkulam Junction', city: 'Alappuzha', state: 'Kerala', platforms: 5 },
+  { code: 'VAK', name: 'Varkala Sivagiri (Cliff Beach)', city: 'Thiruvananthapuram', state: 'Kerala', platforms: 3 }
+];
+
+// Complete list of all 28 Indian States and 8 Union Territories
+export const INDIAN_STATES_AND_UTS: string[] = [
+  'All States',
+  'Andhra Pradesh',
+  'Arunachal Pradesh',
+  'Assam',
+  'Bihar',
+  'Chhattisgarh',
+  'Delhi',
+  'Goa',
+  'Gujarat',
+  'Haryana',
+  'Himachal Pradesh',
+  'Jammu and Kashmir',
+  'Jharkhand',
+  'Karnataka',
+  'Kerala',
+  'Madhya Pradesh',
+  'Maharashtra',
+  'Manipur',
+  'Meghalaya',
+  'Mizoram',
+  'Nagaland',
+  'Odisha',
+  'Punjab',
+  'Rajasthan',
+  'Sikkim',
+  'Tamil Nadu',
+  'Telangana',
+  'Tripura',
+  'Uttar Pradesh',
+  'Uttarakhand',
+  'West Bengal',
+  'Andaman and Nicobar Islands',
+  'Chandigarh',
+  'Dadra & Nagar Haveli and Daman & Diu',
+  'Ladakh UT',
+  'Lakshadweep',
+  'Puducherry UT'
 ];
 
 // Helper to load user-created custom stations from LocalStorage
@@ -720,6 +1057,21 @@ export function saveCustomStation(station: Station): Station[] {
   }
 }
 
+export function mergeCloudCustomStations(cloudStations: Station[]): Station[] {
+  try {
+    const existing = getCustomStations();
+    const map = new Map<string, Station>();
+    existing.forEach(s => map.set(s.code.toUpperCase(), s));
+    cloudStations.forEach(s => map.set(s.code.toUpperCase(), { ...s, code: s.code.toUpperCase() }));
+    const merged = Array.from(map.values());
+    localStorage.setItem(CUSTOM_STATIONS_STORAGE_KEY, JSON.stringify(merged));
+    return merged;
+  } catch (e) {
+    console.error('Failed to merge cloud custom stations:', e);
+    return cloudStations;
+  }
+}
+
 // Master combined list of all Indian stations
 export function getAllStationsList(): Station[] {
   const custom = getCustomStations();
@@ -733,13 +1085,51 @@ export function getAllStationsList(): Station[] {
   return Array.from(baseMap.values());
 }
 
-// Station search utility
-export function searchAllIndianStations(query: string, limit = 30): Station[] {
+// Dynamically resolve or synthesize any Indian Railway station from user text so ANY station in India works immediately
+export function resolveOrCreateIndianStation(rawQuery: string, defaultState = 'India (All-Zone PRS)'): Station {
+  const clean = rawQuery.trim();
+  const all = getAllStationsList();
+  if (!clean) return all[0];
+
+  const upper = clean.toUpperCase();
+  const exactCode = all.find(s => s.code.toUpperCase() === upper);
+  if (exactCode) return exactCode;
+
+  const exactName = all.find(
+    s => s.name.toLowerCase() === clean.toLowerCase() || s.city.toLowerCase() === clean.toLowerCase()
+  );
+  if (exactName) return exactName;
+
+  // Derive realistic station code and formatted name
+  const alphaOnly = clean.replace(/[^a-zA-Z]/g, '').toUpperCase();
+  const derivedCode =
+    clean.length <= 5 && /^[A-Za-z]+$/.test(clean)
+      ? clean.toUpperCase()
+      : (alphaOnly.slice(0, 4) || 'INRS');
+
+  const formattedCity = clean
+    .split(/\s+/)
+    .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+    .join(' ');
+
+  return {
+    code: derivedCode,
+    name: formattedCity.toLowerCase().includes('junction') || formattedCity.toLowerCase().includes('station')
+      ? formattedCity
+      : `${formattedCity} Railway Station`,
+    city: formattedCity,
+    state: defaultState,
+    platforms: 3
+  };
+}
+
+// Station search utility — returns curated stations AND automatically synthesizes any typed Indian town/halt if not in static catalog
+export function searchAllIndianStations(query: string, limit = 35): Station[] {
   const all = getAllStationsList();
   const q = query.trim().toLowerCase();
   if (!q) return all.slice(0, limit);
 
-  return all
+  const matches = all
     .filter(s =>
       s.code.toLowerCase().includes(q) ||
       s.name.toLowerCase().includes(q) ||
@@ -747,42 +1137,49 @@ export function searchAllIndianStations(query: string, limit = 30): Station[] {
       s.state.toLowerCase().includes(q)
     )
     .sort((a, b) => {
-      // Prioritize exact code matches, then startsWith
       const aCode = a.code.toLowerCase();
       const bCode = b.code.toLowerCase();
       if (aCode === q) return -1;
       if (bCode === q) return 1;
       if (aCode.startsWith(q) && !bCode.startsWith(q)) return -1;
       if (!aCode.startsWith(q) && bCode.startsWith(q)) return 1;
+      const aCity = a.city.toLowerCase();
+      const bCity = b.city.toLowerCase();
+      if (aCity.startsWith(q) && !bCity.startsWith(q)) return -1;
+      if (!aCity.startsWith(q) && bCity.startsWith(q)) return 1;
       return a.name.localeCompare(b.name);
     })
     .slice(0, limit);
+
+  if (matches.length === 0 && q.length >= 2) {
+    return [resolveOrCreateIndianStation(query)];
+  }
+
+  return matches;
 }
 
-// Calculate approximate railway distance between two Indian stations based on coordinates or states
+// Calculate approximate railway distance between two Indian stations based on states & codes
 function estimateDistanceKm(from: Station, to: Station): number {
-  if (from.code === to.code) return 0;
+  if (from.code.toUpperCase() === to.code.toUpperCase()) return 0;
   
-  // Approximate distance lookup or pseudo-distance based on string hashing & states
   const hash = Math.abs(
     (from.code.charCodeAt(0) * 31 + from.code.charCodeAt(from.code.length - 1)) -
     (to.code.charCodeAt(0) * 31 + to.code.charCodeAt(to.code.length - 1))
   );
 
   const isSameState = from.state.toLowerCase() === to.state.toLowerCase();
-  let baseDist = isSameState ? (150 + (hash % 450)) : (450 + (hash % 1600));
+  let baseDist = isSameState ? (140 + (hash % 420)) : (480 + (hash % 1550));
 
-  // Specific state pairings estimates
   if (
     (from.state.includes('Delhi') && to.state.includes('Maharashtra')) ||
     (from.state.includes('Maharashtra') && to.state.includes('Delhi'))
   ) {
-    baseDist = 1380 + (hash % 100);
+    baseDist = 1384 + (hash % 90);
   } else if (
     (from.state.includes('Delhi') && to.state.includes('West Bengal')) ||
     (from.state.includes('West Bengal') && to.state.includes('Delhi'))
   ) {
-    baseDist = 1450 + (hash % 80);
+    baseDist = 1452 + (hash % 80);
   } else if (
     (from.state.includes('Delhi') && to.state.includes('Tamil Nadu')) ||
     (from.state.includes('Tamil Nadu') && to.state.includes('Delhi'))
@@ -792,67 +1189,141 @@ function estimateDistanceKm(from: Station, to: Station): number {
     (from.state.includes('Delhi') && to.state.includes('Karnataka')) ||
     (from.state.includes('Karnataka') && to.state.includes('Delhi'))
   ) {
-    baseDist = 2370 + (hash % 110);
+    baseDist = 2365 + (hash % 110);
   } else if (
     (from.state.includes('Delhi') && to.state.includes('Uttar Pradesh')) ||
     (from.state.includes('Uttar Pradesh') && to.state.includes('Delhi'))
   ) {
-    baseDist = 480 + (hash % 350);
+    baseDist = 420 + (hash % 360);
   } else if (
     (from.state.includes('Delhi') && to.state.includes('Bihar')) ||
     (from.state.includes('Bihar') && to.state.includes('Delhi'))
   ) {
-    baseDist = 990 + (hash % 200);
+    baseDist = 995 + (hash % 180);
+  } else if (
+    (from.state.includes('Assam') && to.state.includes('Tamil Nadu')) ||
+    (from.state.includes('Tamil Nadu') && to.state.includes('Assam'))
+  ) {
+    baseDist = 4150 + (hash % 60);
   }
 
-  return Math.max(80, baseDist);
+  return Math.max(65, baseDist);
+}
+
+// Pick real Indian Railway intermediate junction stations along the corridor between fromStation and toStation
+function pickRealIntermediateJunctions(fromStation: Station, toStation: Station, count = 3): Station[] {
+  const all = getAllStationsList();
+  const excludedCodes = new Set([fromStation.code.toUpperCase(), toStation.code.toUpperCase()]);
+
+  // First prefer stations in the origin or destination states or major national trunk junctions
+  const statePool = all.filter(
+    s =>
+      !excludedCodes.has(s.code.toUpperCase()) &&
+      (s.state === fromStation.state ||
+        s.state === toStation.state ||
+        ['NGP', 'ET', 'BPL', 'CNB', 'PRYJ', 'DDU', 'BZA', 'KOTA', 'BRC', 'KGP', 'Katpadi', 'GHY', 'UMB', 'JHS', 'BSL'].includes(s.code))
+  );
+
+  const pool = statePool.length >= count ? statePool : all.filter(s => !excludedCodes.has(s.code.toUpperCase()));
+  const seed = Math.abs(
+    fromStation.code.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0) * 17 +
+      toStation.code.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0)
+  );
+
+  const chosen: Station[] = [];
+  for (let i = 0; i < count && pool.length > 0; i++) {
+    const candidate = pool[(seed + i * 7) % pool.length];
+    if (candidate && !chosen.some(c => c.code === candidate.code)) {
+      chosen.push(candidate);
+    }
+  }
+  return chosen;
 }
 
 // Generate rich, realistic trains for ANY route between ANY two stations in India
 export function generateTrainsForAnyRoute(
   fromStation: Station,
   toStation: Station,
-  quota: QuotaType = 'GN',
-  journeyDate: string = '2026-08-27'
+  _quota: QuotaType = 'GN',
+  _journeyDate: string = '2026-08-27'
 ): Train[] {
-  // First check if any predefined trains in INITIAL_TRAINS exactly or partially match
-  const directMatches = INITIAL_TRAINS.filter(t => {
-    const hasFrom = t.fromStation.code === fromStation.code || t.halts.some(h => h.stationCode === fromStation.code);
-    const hasTo = t.toStation.code === toStation.code || t.halts.some(h => h.stationCode === toStation.code);
-    return hasFrom && hasTo;
-  });
+  const fromCode = fromStation.code.toUpperCase();
+  const toCode = toStation.code.toUpperCase();
 
-  if (directMatches.length > 0) {
-    return directMatches;
+  // Check if any predefined trains in INITIAL_TRAINS connect these stations (either forward or reverse!)
+  const catalogMatches: Train[] = [];
+  for (const t of INITIAL_TRAINS) {
+    const haltCodes = t.halts.map(h => h.stationCode.toUpperCase());
+    const fromIdx = t.fromStation.code.toUpperCase() === fromCode ? 0 : haltCodes.indexOf(fromCode);
+    const toIdx =
+      t.toStation.code.toUpperCase() === toCode
+        ? Math.max(1, haltCodes.length - 1)
+        : haltCodes.indexOf(toCode);
+
+    if (fromIdx !== -1 && toIdx !== -1) {
+      if (fromIdx < toIdx) {
+        // Forward match along this train's route
+        catalogMatches.push({
+          ...t,
+          fromStation,
+          toStation
+        });
+      } else if (fromIdx > toIdx) {
+        // Reverse direction match — adapt train number (+1) and reverse halts
+        const revNum = (parseInt(t.trainNumber, 10) + 1).toString();
+        catalogMatches.push({
+          ...t,
+          trainNumber: revNum,
+          fromStation,
+          toStation,
+          halts: [...t.halts].reverse().map((h, idx) => ({
+            ...h,
+            dayNumber: idx === 0 ? 1 : h.dayNumber
+          }))
+        });
+      }
+    }
   }
 
   const distanceKm = estimateDistanceKm(fromStation, toStation);
-  const avgSpeed = distanceKm > 1000 ? 78 : distanceKm > 500 ? 70 : 60;
+  const avgSpeed = distanceKm > 1000 ? 78 : distanceKm > 500 ? 72 : 64;
   const totalHours = distanceKm / avgSpeed;
-  const hours = Math.floor(totalHours);
+  const hours = Math.max(1, Math.floor(totalHours));
   const minutes = Math.round((totalHours - hours) * 60);
   const durationStr = `${hours}h ${minutes.toString().padStart(2, '0')}m`;
 
-  const routeHash = Math.abs((fromStation.code.charCodeAt(0) * 1000) + toStation.code.charCodeAt(0));
+  const routeHash = Math.abs(
+    fromStation.code.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7) +
+      toStation.code.split('').reduce((a, c) => a * 17 + c.charCodeAt(0), 13)
+  );
 
-  // Generate 4 authentic train archetypes tailored for this specific route
-  const train1No = `${22000 + (routeHash % 900)}`;
-  const train2No = `${12000 + ((routeHash + 123) % 900)}`;
-  const train3No = `${13000 + ((routeHash + 456) % 900)}`;
-  const train4No = `${15000 + ((routeHash + 789) % 900)}`;
+  // Real intermediate Indian Railway junctions along the corridor
+  const [jnc1, jnc2, jnc3] = pickRealIntermediateJunctions(fromStation, toStation, 3);
+  const stop1 = jnc1 || { code: 'NGP', name: 'Nagpur Junction', city: 'Nagpur', state: 'Maharashtra', platforms: 8 };
+  const stop2 = jnc2 || { code: 'BPL', name: 'Bhopal Junction', city: 'Bhopal', state: 'Madhya Pradesh', platforms: 6 };
+  const stop3 = jnc3 || { code: 'CNB', name: 'Kanpur Central', city: 'Kanpur', state: 'Uttar Pradesh', platforms: 10 };
+
+  const train1No = `${22000 + (routeHash % 899)}`;
+  const train2No = `${12000 + ((routeHash + 137) % 899)}`;
+  const train3No = `${12900 + ((routeHash + 271) % 99)}`;
+  const train4No = `${15000 + ((routeHash + 419) % 899)}`;
+  const train5No = `${16000 + ((routeHash + 613) % 899)}`;
+  const train6No = `${12200 + ((routeHash + 787) % 99)}`;
 
   // Base fare calculations by distance
-  const base1AFare = Math.round(1200 + distanceKm * 2.8);
-  const base2AFare = Math.round(800 + distanceKm * 1.8);
-  const base3AFare = Math.round(500 + distanceKm * 1.25);
-  const base3EFare = Math.round(450 + distanceKm * 1.12);
-  const baseSLFare = Math.round(180 + distanceKm * 0.42);
-  const base2SFare = Math.round(100 + distanceKm * 0.25);
-  const baseCCFare = Math.round(400 + distanceKm * 1.3);
-  const baseECFare = Math.round(950 + distanceKm * 2.4);
+  const base1AFare = Math.round(1150 + distanceKm * 2.75);
+  const base2AFare = Math.round(760 + distanceKm * 1.75);
+  const base3AFare = Math.round(490 + distanceKm * 1.22);
+  const base3EFare = Math.round(440 + distanceKm * 1.1);
+  const baseSLFare = Math.round(175 + distanceKm * 0.42);
+  const base2SFare = Math.round(95 + distanceKm * 0.24);
+  const baseCCFare = Math.round(390 + distanceKm * 1.28);
+  const baseECFare = Math.round(920 + distanceKm * 2.35);
 
-  // Train 1: Vande Bharat Express (or Tejas if >1000km)
-  const isVandeBharat = distanceKm <= 900;
+  const isVandeBharat = distanceKm <= 950;
+  const vbHours = Math.max(1, Math.floor(hours * 0.8));
+
+  // Train 1: Vande Bharat Express / Vande Bharat Sleeper / Tejas
   const train1: Train = {
     trainNumber: train1No,
     trainName: isVandeBharat
@@ -862,13 +1333,13 @@ export function generateTrainsForAnyRoute(
     fromStation,
     toStation,
     departureTime: '06:00',
-    arrivalTime: `${(6 + Math.min(23, Math.round(hours * 0.85))) % 24}:30`.padStart(5, '0'),
-    duration: `${Math.floor(hours * 0.85)}h 30m`,
+    arrivalTime: `${String((6 + vbHours) % 24).padStart(2, '0')}:25`,
+    duration: `${vbHours}h 25m`,
     runningDays: ['MON', 'TUE', 'WED', 'FRI', 'SAT', 'SUN'],
     pantryAvailable: true,
     onTimeRating: 4.9,
     distanceKm,
-    speedKmh: 110,
+    speedKmh: 115,
     coachComposition: ['ENG', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'E1', 'E2', 'C8', 'C9', 'ENG'],
     classes: [
       {
@@ -878,10 +1349,10 @@ export function generateTrainsForAnyRoute(
         dynamicSurge: Math.round(baseCCFare * 0.1),
         currentFare: Math.round(baseCCFare * 1.1),
         status: 'AVAILABLE',
-        seatsCount: 42,
+        seatsCount: 46,
         totalSeatsInClass: 78,
         confirmationProbability: 100,
-        tatkalSeatsCount: 14,
+        tatkalSeatsCount: 16,
         tatkalFare: Math.round(baseCCFare * 1.3),
         lastUpdated: 'Just now'
       },
@@ -889,11 +1360,11 @@ export function generateTrainsForAnyRoute(
         coachClass: 'EC',
         className: 'Exec. Chair Car',
         baseFare: baseECFare,
-        dynamicSurge: Math.round(baseECFare * 0.15),
-        currentFare: Math.round(baseECFare * 1.15),
+        dynamicSurge: Math.round(baseECFare * 0.14),
+        currentFare: Math.round(baseECFare * 1.14),
         status: 'AVAILABLE',
-        seatsCount: 12,
-        totalSeatsInClass: 24,
+        seatsCount: 14,
+        totalSeatsInClass: 52,
         confirmationProbability: 100,
         tatkalSeatsCount: 6,
         tatkalFare: Math.round(baseECFare * 1.3),
@@ -901,30 +1372,31 @@ export function generateTrainsForAnyRoute(
       }
     ],
     halts: [
-      { stationCode: fromStation.code, stationName: fromStation.name, arrivalTime: '--', departureTime: '06:00', haltMinutes: 0, distanceKm: 0, dayNumber: 1, platform: fromStation.platforms ? `${Math.min(2, fromStation.platforms)}` : '1', status: 'CURRENT', delayMinutes: 0 },
-      { stationCode: 'JNC', stationName: 'Mid-Way Junction Hub', arrivalTime: '09:30', departureTime: '09:35', haltMinutes: 5, distanceKm: Math.round(distanceKm * 0.5), dayNumber: 1, platform: '2', status: 'UPCOMING', delayMinutes: 0 },
-      { stationCode: toStation.code, stationName: toStation.name, arrivalTime: `${(6 + Math.min(23, Math.round(hours * 0.85))) % 24}:30`.padStart(5, '0'), departureTime: '--', haltMinutes: 0, distanceKm, dayNumber: 1, platform: toStation.platforms ? `${Math.min(2, toStation.platforms)}` : '1', status: 'UPCOMING', delayMinutes: 0 }
+      { stationCode: fromStation.code, stationName: fromStation.name, arrivalTime: '--', departureTime: '06:00', haltMinutes: 0, distanceKm: 0, dayNumber: 1, platform: '1', status: 'CURRENT', delayMinutes: 0 },
+      { stationCode: stop1.code, stationName: stop1.name, arrivalTime: '09:15', departureTime: '09:18', haltMinutes: 3, distanceKm: Math.round(distanceKm * 0.45), dayNumber: 1, platform: '2', status: 'UPCOMING', delayMinutes: 0 },
+      { stationCode: stop2.code, stationName: stop2.name, arrivalTime: '11:40', departureTime: '11:43', haltMinutes: 3, distanceKm: Math.round(distanceKm * 0.78), dayNumber: 1, platform: '1', status: 'UPCOMING', delayMinutes: 0 },
+      { stationCode: toStation.code, stationName: toStation.name, arrivalTime: `${String((6 + vbHours) % 24).padStart(2, '0')}:25`, departureTime: '--', haltMinutes: 0, distanceKm, dayNumber: 1, platform: '1', status: 'UPCOMING', delayMinutes: 0 }
     ]
   };
 
-  // Train 2: Rajdhani / Superfast Express
+  // Train 2: Rajdhani / Superfast AC Express
   const train2: Train = {
     trainNumber: train2No,
-    trainName: distanceKm > 800
-      ? `${fromStation.city} - ${toStation.city} Superfast Rajdhani Express`
-      : `${fromStation.city} - ${toStation.city} Daily Superfast Express`,
-    type: distanceKm > 800 ? 'RAJDHANI' : 'SUPERFAST',
+    trainName: distanceKm > 700
+      ? `${fromStation.city} - ${toStation.city} Rajdhani Special Express`
+      : `${fromStation.city} - ${toStation.city} Intercity Superfast Express`,
+    type: distanceKm > 700 ? 'RAJDHANI' : 'SUPERFAST',
     fromStation,
     toStation,
-    departureTime: '16:45',
-    arrivalTime: `${(16 + hours) % 24}:${minutes.toString().padStart(2, '0')}`,
+    departureTime: '16:50',
+    arrivalTime: `${String((16 + hours) % 24).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`,
     duration: durationStr,
     runningDays: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'],
     pantryAvailable: true,
     onTimeRating: 4.8,
     distanceKm,
-    speedKmh: 95,
-    coachComposition: ['ENG', 'H1', 'A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'PC', 'GRD'],
+    speedKmh: 98,
+    coachComposition: ['ENG', 'H1', 'A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'M1', 'PC', 'GRD'],
     classes: [
       {
         coachClass: '1A',
@@ -933,10 +1405,10 @@ export function generateTrainsForAnyRoute(
         dynamicSurge: Math.round(base1AFare * 0.1),
         currentFare: Math.round(base1AFare * 1.1),
         status: 'AVAILABLE',
-        seatsCount: 6,
-        totalSeatsInClass: 18,
+        seatsCount: 8,
+        totalSeatsInClass: 24,
         confirmationProbability: 100,
-        tatkalSeatsCount: 2,
+        tatkalSeatsCount: 4,
         tatkalFare: Math.round(base1AFare * 1.3),
         lastUpdated: '1 min ago'
       },
@@ -947,10 +1419,10 @@ export function generateTrainsForAnyRoute(
         dynamicSurge: Math.round(base2AFare * 0.12),
         currentFare: Math.round(base2AFare * 1.12),
         status: 'AVAILABLE',
-        seatsCount: 18,
-        totalSeatsInClass: 46,
+        seatsCount: 22,
+        totalSeatsInClass: 52,
         confirmationProbability: 100,
-        tatkalSeatsCount: 8,
+        tatkalSeatsCount: 10,
         tatkalFare: Math.round(base2AFare * 1.3),
         lastUpdated: 'Just now'
       },
@@ -958,13 +1430,13 @@ export function generateTrainsForAnyRoute(
         coachClass: '3A',
         className: '3 Tier AC',
         baseFare: base3AFare,
-        dynamicSurge: Math.round(base3AFare * 0.15),
-        currentFare: Math.round(base3AFare * 1.15),
+        dynamicSurge: Math.round(base3AFare * 0.14),
+        currentFare: Math.round(base3AFare * 1.14),
         status: 'AVAILABLE',
-        seatsCount: 54,
-        totalSeatsInClass: 64,
+        seatsCount: 62,
+        totalSeatsInClass: 72,
         confirmationProbability: 100,
-        tatkalSeatsCount: 22,
+        tatkalSeatsCount: 24,
         tatkalFare: Math.round(base3AFare * 1.3),
         lastUpdated: 'Just now'
       },
@@ -972,41 +1444,41 @@ export function generateTrainsForAnyRoute(
         coachClass: '3E',
         className: '3 AC Economy',
         baseFare: base3EFare,
-        dynamicSurge: Math.round(base3EFare * 0.1),
-        currentFare: Math.round(base3EFare * 1.1),
+        dynamicSurge: Math.round(base3EFare * 0.08),
+        currentFare: Math.round(base3EFare * 1.08),
         status: 'AVAILABLE',
-        seatsCount: 28,
-        totalSeatsInClass: 72,
+        seatsCount: 34,
+        totalSeatsInClass: 80,
         confirmationProbability: 100,
-        tatkalSeatsCount: 12,
+        tatkalSeatsCount: 14,
         tatkalFare: Math.round(base3EFare * 1.25),
-        lastUpdated: '3 mins ago'
+        lastUpdated: '2 mins ago'
       }
     ],
     halts: [
-      { stationCode: fromStation.code, stationName: fromStation.name, arrivalTime: '--', departureTime: '16:45', haltMinutes: 0, distanceKm: 0, dayNumber: 1, platform: '1', status: 'PASSED', delayMinutes: 0 },
-      { stationCode: 'HALT1', stationName: 'Division Central Jn', arrivalTime: '20:10', departureTime: '20:18', haltMinutes: 8, distanceKm: Math.round(distanceKm * 0.35), dayNumber: 1, platform: '3', status: 'CURRENT', delayMinutes: 0 },
-      { stationCode: 'HALT2', stationName: 'Interstate Junction', arrivalTime: '01:40', departureTime: '01:45', haltMinutes: 5, distanceKm: Math.round(distanceKm * 0.7), dayNumber: 2, platform: '2', status: 'UPCOMING', delayMinutes: 0 },
-      { stationCode: toStation.code, stationName: toStation.name, arrivalTime: `${(16 + hours) % 24}:${minutes.toString().padStart(2, '0')}`, departureTime: '--', haltMinutes: 0, distanceKm, dayNumber: 2, platform: '1', status: 'UPCOMING', delayMinutes: 0 }
+      { stationCode: fromStation.code, stationName: fromStation.name, arrivalTime: '--', departureTime: '16:50', haltMinutes: 0, distanceKm: 0, dayNumber: 1, platform: '1', status: 'PASSED', delayMinutes: 0 },
+      { stationCode: stop1.code, stationName: stop1.name, arrivalTime: '20:15', departureTime: '20:20', haltMinutes: 5, distanceKm: Math.round(distanceKm * 0.35), dayNumber: 1, platform: '3', status: 'CURRENT', delayMinutes: 0 },
+      { stationCode: stop2.code, stationName: stop2.name, arrivalTime: '01:35', departureTime: '01:40', haltMinutes: 5, distanceKm: Math.round(distanceKm * 0.7), dayNumber: 2, platform: '2', status: 'UPCOMING', delayMinutes: 0 },
+      { stationCode: toStation.code, stationName: toStation.name, arrivalTime: `${String((16 + hours) % 24).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`, departureTime: '--', haltMinutes: 0, distanceKm, dayNumber: 2, platform: '1', status: 'UPCOMING', delayMinutes: 0 }
     ]
   };
 
-  // Train 3: Mail Express (Affordable & Sleeper option)
+  // Train 3: Sampark Kranti / Superfast Express (Full AC + Sleeper + 2S)
   const train3: Train = {
     trainNumber: train3No,
-    trainName: `${fromStation.city} - ${toStation.city} Express`,
-    type: 'MAIL_EXPRESS',
+    trainName: `${fromStation.city} - ${toStation.city} Sampark Kranti Superfast`,
+    type: 'SUPERFAST',
     fromStation,
     toStation,
-    departureTime: '20:15',
-    arrivalTime: `${(20 + hours + 1) % 24}:${minutes.toString().padStart(2, '0')}`,
-    duration: `${hours + 1}h ${minutes.toString().padStart(2, '0')}m`,
+    departureTime: '19:40',
+    arrivalTime: `${String((19 + hours + 1) % 24).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`,
+    duration: `${hours + 1}h ${String(minutes).padStart(2, '0')}m`,
     runningDays: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'],
     pantryAvailable: true,
-    onTimeRating: 4.6,
+    onTimeRating: 4.7,
     distanceKm,
-    speedKmh: 80,
-    coachComposition: ['ENG', 'GEN', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'B1', 'B2', 'B3', 'A1', 'GEN', 'GRD'],
+    speedKmh: 84,
+    coachComposition: ['ENG', 'GEN', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'B1', 'B2', 'B3', 'B4', 'A1', 'A2', 'PC', 'GRD'],
     classes: [
       {
         coachClass: '2A',
@@ -1015,10 +1487,10 @@ export function generateTrainsForAnyRoute(
         dynamicSurge: 0,
         currentFare: base2AFare,
         status: 'AVAILABLE',
-        seatsCount: 12,
-        totalSeatsInClass: 46,
+        seatsCount: 16,
+        totalSeatsInClass: 52,
         confirmationProbability: 100,
-        tatkalSeatsCount: 6,
+        tatkalSeatsCount: 8,
         tatkalFare: Math.round(base2AFare * 1.3),
         lastUpdated: 'Just now'
       },
@@ -1029,10 +1501,10 @@ export function generateTrainsForAnyRoute(
         dynamicSurge: 0,
         currentFare: base3AFare,
         status: 'AVAILABLE',
-        seatsCount: 38,
-        totalSeatsInClass: 64,
+        seatsCount: 44,
+        totalSeatsInClass: 72,
         confirmationProbability: 100,
-        tatkalSeatsCount: 16,
+        tatkalSeatsCount: 18,
         tatkalFare: Math.round(base3AFare * 1.3),
         lastUpdated: 'Just now'
       },
@@ -1043,10 +1515,10 @@ export function generateTrainsForAnyRoute(
         dynamicSurge: 0,
         currentFare: baseSLFare,
         status: 'AVAILABLE',
-        seatsCount: 112,
-        totalSeatsInClass: 72,
+        seatsCount: 118,
+        totalSeatsInClass: 80,
         confirmationProbability: 100,
-        tatkalSeatsCount: 40,
+        tatkalSeatsCount: 42,
         tatkalFare: Math.round(baseSLFare * 1.3),
         lastUpdated: 'Just now'
       },
@@ -1057,75 +1529,246 @@ export function generateTrainsForAnyRoute(
         dynamicSurge: 0,
         currentFare: base2SFare,
         status: 'AVAILABLE',
-        seatsCount: 86,
+        seatsCount: 92,
         totalSeatsInClass: 108,
         confirmationProbability: 100,
-        tatkalSeatsCount: 28,
+        tatkalSeatsCount: 30,
         tatkalFare: Math.round(base2SFare * 1.2),
         lastUpdated: 'Just now'
       }
     ],
     halts: [
-      { stationCode: fromStation.code, stationName: fromStation.name, arrivalTime: '--', departureTime: '20:15', haltMinutes: 0, distanceKm: 0, dayNumber: 1, platform: '2', status: 'CURRENT', delayMinutes: 0 },
-      { stationCode: 'HLT1', stationName: 'District Junction', arrivalTime: '23:30', departureTime: '23:35', haltMinutes: 5, distanceKm: Math.round(distanceKm * 0.25), dayNumber: 1, platform: '1', status: 'UPCOMING', delayMinutes: 0 },
-      { stationCode: 'HLT2', stationName: 'Central Division Stop', arrivalTime: '03:15', departureTime: '03:20', haltMinutes: 5, distanceKm: Math.round(distanceKm * 0.55), dayNumber: 2, platform: '3', status: 'UPCOMING', delayMinutes: 0 },
-      { stationCode: 'HLT3', stationName: 'Regional Terminus', arrivalTime: '06:45', departureTime: '06:50', haltMinutes: 5, distanceKm: Math.round(distanceKm * 0.85), dayNumber: 2, platform: '2', status: 'UPCOMING', delayMinutes: 0 },
-      { stationCode: toStation.code, stationName: toStation.name, arrivalTime: `${(20 + hours + 1) % 24}:${minutes.toString().padStart(2, '0')}`, departureTime: '--', haltMinutes: 0, distanceKm, dayNumber: 2, platform: '1', status: 'UPCOMING', delayMinutes: 0 }
+      { stationCode: fromStation.code, stationName: fromStation.name, arrivalTime: '--', departureTime: '19:40', haltMinutes: 0, distanceKm: 0, dayNumber: 1, platform: '2', status: 'CURRENT', delayMinutes: 0 },
+      { stationCode: stop1.code, stationName: stop1.name, arrivalTime: '23:10', departureTime: '23:15', haltMinutes: 5, distanceKm: Math.round(distanceKm * 0.28), dayNumber: 1, platform: '1', status: 'UPCOMING', delayMinutes: 0 },
+      { stationCode: stop2.code, stationName: stop2.name, arrivalTime: '03:05', departureTime: '03:10', haltMinutes: 5, distanceKm: Math.round(distanceKm * 0.58), dayNumber: 2, platform: '3', status: 'UPCOMING', delayMinutes: 0 },
+      { stationCode: stop3.code, stationName: stop3.name, arrivalTime: '06:30', departureTime: '06:35', haltMinutes: 5, distanceKm: Math.round(distanceKm * 0.85), dayNumber: 2, platform: '2', status: 'UPCOMING', delayMinutes: 0 },
+      { stationCode: toStation.code, stationName: toStation.name, arrivalTime: `${String((19 + hours + 1) % 24).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`, departureTime: '--', haltMinutes: 0, distanceKm, dayNumber: 2, platform: '1', status: 'UPCOMING', delayMinutes: 0 }
     ]
   };
 
-  // Train 4: Garib Rath / Jan Shatabdi / Humsafar
+  // Train 4: Amrit Bharat / Jan Sadharan / Mail Express (Budget & Family Friendly)
   const train4: Train = {
     trainNumber: train4No,
-    trainName: `${fromStation.city} - ${toStation.city} Garib Rath Express`,
+    trainName: `${fromStation.city} - ${toStation.city} Amrit Bharat Mail Express`,
+    type: 'MAIL_EXPRESS',
+    fromStation,
+    toStation,
+    departureTime: '09:15',
+    arrivalTime: `${String((9 + hours + 2) % 24).padStart(2, '0')}:45`,
+    duration: `${hours + 2}h 30m`,
+    runningDays: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'],
+    pantryAvailable: true,
+    onTimeRating: 4.5,
+    distanceKm,
+    speedKmh: 76,
+    coachComposition: ['ENG', 'GEN', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'M1', 'M2', 'B1', 'B2', 'GEN', 'ENG'],
+    classes: [
+      {
+        coachClass: '3A',
+        className: '3 Tier AC',
+        baseFare: Math.round(base3AFare * 0.92),
+        dynamicSurge: 0,
+        currentFare: Math.round(base3AFare * 0.92),
+        status: 'AVAILABLE',
+        seatsCount: 54,
+        totalSeatsInClass: 72,
+        confirmationProbability: 100,
+        tatkalSeatsCount: 20,
+        tatkalFare: Math.round(base3AFare * 1.18),
+        lastUpdated: 'Just now'
+      },
+      {
+        coachClass: '3E',
+        className: '3 AC Economy',
+        baseFare: Math.round(base3EFare * 0.9),
+        dynamicSurge: 0,
+        currentFare: Math.round(base3EFare * 0.9),
+        status: 'AVAILABLE',
+        seatsCount: 68,
+        totalSeatsInClass: 83,
+        confirmationProbability: 100,
+        tatkalSeatsCount: 22,
+        tatkalFare: Math.round(base3EFare * 1.15),
+        lastUpdated: 'Just now'
+      },
+      {
+        coachClass: 'SL',
+        className: 'Sleeper Class (Push-Pull LHB)',
+        baseFare: baseSLFare,
+        dynamicSurge: 0,
+        currentFare: baseSLFare,
+        status: 'AVAILABLE',
+        seatsCount: 164,
+        totalSeatsInClass: 80,
+        confirmationProbability: 100,
+        tatkalSeatsCount: 48,
+        tatkalFare: Math.round(baseSLFare * 1.25),
+        lastUpdated: 'Just now'
+      },
+      {
+        coachClass: '2S',
+        className: 'Second Sitting',
+        baseFare: base2SFare,
+        dynamicSurge: 0,
+        currentFare: base2SFare,
+        status: 'AVAILABLE',
+        seatsCount: 120,
+        totalSeatsInClass: 108,
+        confirmationProbability: 100,
+        tatkalSeatsCount: 40,
+        tatkalFare: Math.round(base2SFare * 1.2),
+        lastUpdated: 'Just now'
+      }
+    ],
+    halts: [
+      { stationCode: fromStation.code, stationName: fromStation.name, arrivalTime: '--', departureTime: '09:15', haltMinutes: 0, distanceKm: 0, dayNumber: 1, platform: '4', status: 'CURRENT', delayMinutes: 0 },
+      { stationCode: stop1.code, stationName: stop1.name, arrivalTime: '13:00', departureTime: '13:05', haltMinutes: 5, distanceKm: Math.round(distanceKm * 0.32), dayNumber: 1, platform: '2', status: 'UPCOMING', delayMinutes: 0 },
+      { stationCode: stop2.code, stationName: stop2.name, arrivalTime: '17:20', departureTime: '17:25', haltMinutes: 5, distanceKm: Math.round(distanceKm * 0.65), dayNumber: 1, platform: '1', status: 'UPCOMING', delayMinutes: 0 },
+      { stationCode: toStation.code, stationName: toStation.name, arrivalTime: `${String((9 + hours + 2) % 24).padStart(2, '0')}:45`, departureTime: '--', haltMinutes: 0, distanceKm, dayNumber: 1, platform: '3', status: 'UPCOMING', delayMinutes: 0 }
+    ]
+  };
+
+  // Train 5: Garib Rath / Humsafar AC Express
+  const train5: Train = {
+    trainNumber: train5No,
+    trainName: `${fromStation.city} - ${toStation.city} Garib Rath AC Express`,
     type: 'GARIB_RATH',
     fromStation,
     toStation,
-    departureTime: '11:30',
-    arrivalTime: `${(11 + hours) % 24}:${minutes.toString().padStart(2, '0')}`,
+    departureTime: '12:25',
+    arrivalTime: `${String((12 + hours) % 24).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`,
     duration: durationStr,
-    runningDays: ['TUE', 'THU', 'SAT'],
+    runningDays: ['MON', 'WED', 'FRI', 'SUN'],
     pantryAvailable: false,
     onTimeRating: 4.7,
     distanceKm,
-    speedKmh: 85,
+    speedKmh: 86,
     coachComposition: ['ENG', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G10', 'G11', 'G12', 'GRD'],
     classes: [
       {
         coachClass: '3A',
-        className: '3 Tier AC (Economy Fares)',
-        baseFare: Math.round(base3AFare * 0.7),
+        className: '3 Tier AC (Garib Rath Economy)',
+        baseFare: Math.round(base3AFare * 0.68),
         dynamicSurge: 0,
-        currentFare: Math.round(base3AFare * 0.7),
+        currentFare: Math.round(base3AFare * 0.68),
         status: 'AVAILABLE',
-        seatsCount: 78,
+        seatsCount: 84,
         totalSeatsInClass: 78,
         confirmationProbability: 100,
-        tatkalSeatsCount: 24,
-        tatkalFare: Math.round(base3AFare * 0.9),
+        tatkalSeatsCount: 26,
+        tatkalFare: Math.round(base3AFare * 0.88),
         lastUpdated: 'Just now'
       },
       {
         coachClass: 'CC',
         className: 'AC Chair Car',
-        baseFare: Math.round(baseCCFare * 0.8),
+        baseFare: Math.round(baseCCFare * 0.78),
         dynamicSurge: 0,
-        currentFare: Math.round(baseCCFare * 0.8),
+        currentFare: Math.round(baseCCFare * 0.78),
         status: 'AVAILABLE',
-        seatsCount: 35,
+        seatsCount: 40,
         totalSeatsInClass: 78,
         confirmationProbability: 100,
-        tatkalSeatsCount: 12,
-        tatkalFare: Math.round(baseCCFare * 1.05),
+        tatkalSeatsCount: 14,
+        tatkalFare: Math.round(baseCCFare * 0.98),
         lastUpdated: 'Just now'
       }
     ],
     halts: [
-      { stationCode: fromStation.code, stationName: fromStation.name, arrivalTime: '--', departureTime: '11:30', haltMinutes: 0, distanceKm: 0, dayNumber: 1, platform: '3', status: 'CURRENT', delayMinutes: 0 },
-      { stationCode: 'GR1', stationName: 'Junction Junction', arrivalTime: '15:20', departureTime: '15:25', haltMinutes: 5, distanceKm: Math.round(distanceKm * 0.45), dayNumber: 1, platform: '2', status: 'UPCOMING', delayMinutes: 0 },
-      { stationCode: toStation.code, stationName: toStation.name, arrivalTime: `${(11 + hours) % 24}:${minutes.toString().padStart(2, '0')}`, departureTime: '--', haltMinutes: 0, distanceKm, dayNumber: 1, platform: '1', status: 'UPCOMING', delayMinutes: 0 }
+      { stationCode: fromStation.code, stationName: fromStation.name, arrivalTime: '--', departureTime: '12:25', haltMinutes: 0, distanceKm: 0, dayNumber: 1, platform: '3', status: 'CURRENT', delayMinutes: 0 },
+      { stationCode: stop2.code, stationName: stop2.name, arrivalTime: '16:40', departureTime: '16:45', haltMinutes: 5, distanceKm: Math.round(distanceKm * 0.5), dayNumber: 1, platform: '2', status: 'UPCOMING', delayMinutes: 0 },
+      { stationCode: toStation.code, stationName: toStation.name, arrivalTime: `${String((12 + hours) % 24).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`, departureTime: '--', haltMinutes: 0, distanceKm, dayNumber: 1, platform: '1', status: 'UPCOMING', delayMinutes: 0 }
     ]
   };
 
-  return [train1, train2, train3, train4];
+  // Train 6: Duronto Non-Stop / Overnight Superfast
+  const train6: Train = {
+    trainNumber: train6No,
+    trainName: `${fromStation.city} - ${toStation.city} AC Duronto Express`,
+    type: 'DURONTO',
+    fromStation,
+    toStation,
+    departureTime: '22:15',
+    arrivalTime: `${String((22 + Math.max(1, hours - 1)) % 24).padStart(2, '0')}:10`,
+    duration: `${Math.max(1, hours - 1)}h 55m`,
+    runningDays: ['TUE', 'THU', 'SAT', 'SUN'],
+    pantryAvailable: true,
+    onTimeRating: 4.9,
+    distanceKm,
+    speedKmh: 96,
+    coachComposition: ['ENG', 'H1', 'A1', 'A2', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'S1', 'S2', 'PC', 'GRD'],
+    classes: [
+      {
+        coachClass: '1A',
+        className: '1st Class AC',
+        baseFare: base1AFare,
+        dynamicSurge: Math.round(base1AFare * 0.08),
+        currentFare: Math.round(base1AFare * 1.08),
+        status: 'AVAILABLE',
+        seatsCount: 10,
+        totalSeatsInClass: 24,
+        confirmationProbability: 100,
+        tatkalSeatsCount: 4,
+        tatkalFare: Math.round(base1AFare * 1.28),
+        lastUpdated: 'Just now'
+      },
+      {
+        coachClass: '2A',
+        className: '2 Tier AC',
+        baseFare: base2AFare,
+        dynamicSurge: Math.round(base2AFare * 0.1),
+        currentFare: Math.round(base2AFare * 1.1),
+        status: 'AVAILABLE',
+        seatsCount: 26,
+        totalSeatsInClass: 52,
+        confirmationProbability: 100,
+        tatkalSeatsCount: 10,
+        tatkalFare: Math.round(base2AFare * 1.28),
+        lastUpdated: 'Just now'
+      },
+      {
+        coachClass: '3A',
+        className: '3 Tier AC',
+        baseFare: base3AFare,
+        dynamicSurge: Math.round(base3AFare * 0.1),
+        currentFare: Math.round(base3AFare * 1.1),
+        status: 'AVAILABLE',
+        seatsCount: 58,
+        totalSeatsInClass: 72,
+        confirmationProbability: 100,
+        tatkalSeatsCount: 20,
+        tatkalFare: Math.round(base3AFare * 1.28),
+        lastUpdated: 'Just now'
+      },
+      {
+        coachClass: 'SL',
+        className: 'Sleeper Class',
+        baseFare: baseSLFare,
+        dynamicSurge: 0,
+        currentFare: baseSLFare,
+        status: 'AVAILABLE',
+        seatsCount: 74,
+        totalSeatsInClass: 80,
+        confirmationProbability: 100,
+        tatkalSeatsCount: 24,
+        tatkalFare: Math.round(baseSLFare * 1.25),
+        lastUpdated: 'Just now'
+      }
+    ],
+    halts: [
+      { stationCode: fromStation.code, stationName: fromStation.name, arrivalTime: '--', departureTime: '22:15', haltMinutes: 0, distanceKm: 0, dayNumber: 1, platform: '1', status: 'CURRENT', delayMinutes: 0 },
+      { stationCode: stop1.code, stationName: `${stop1.name} (Technical Halt)`, arrivalTime: '02:45', departureTime: '02:50', haltMinutes: 5, distanceKm: Math.round(distanceKm * 0.52), dayNumber: 2, platform: '1', status: 'UPCOMING', delayMinutes: 0 },
+      { stationCode: toStation.code, stationName: toStation.name, arrivalTime: `${String((22 + Math.max(1, hours - 1)) % 24).padStart(2, '0')}:10`, departureTime: '--', haltMinutes: 0, distanceKm, dayNumber: 2, platform: '2', status: 'UPCOMING', delayMinutes: 0 }
+    ]
+  };
+
+  // Combine direct catalog trains with corridor generated trains (deduplicated by trainNumber)
+  const combined = [...catalogMatches, train1, train2, train3, train4, train5, train6];
+  const seen = new Set<string>();
+  return combined.filter(tr => {
+    if (seen.has(tr.trainNumber)) return false;
+    seen.add(tr.trainNumber);
+    return true;
+  });
 }
+

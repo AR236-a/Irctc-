@@ -1,0 +1,813 @@
+{
+  "entities": {
+    "TravelPreference": {
+      "title": "TravelPreference",
+      "description": "Stores a user's personalized railway travel preferences for AI recommendations.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the passenger owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "preferredClass": {
+          "type": "string",
+          "description": "Preferred IRCTC coach class code.",
+          "enum": ["1A", "2A", "3A", "3E", "CC", "EC", "SL", "2S", "EV"]
+        },
+        "preferredBerth": {
+          "type": "string",
+          "description": "Preferred berth or seat code.",
+          "enum": ["LB", "MB", "UB", "SL", "SU", "SM", "WS", "AS", "MS", "CP", "CB", "NONE"]
+        },
+        "travelStyle": {
+          "type": "string",
+          "description": "Preferred trip optimization priority.",
+          "enum": ["FASTEST", "BUDGET", "COMFORT_SENIOR", "TATKAL_PRO", "SCENIC"]
+        },
+        "dietaryPreference": {
+          "type": "string",
+          "description": "Onboard catering preference.",
+          "enum": ["VEG", "NON_VEG", "JAIN", "NO_FOOD"]
+        },
+        "favoriteRoute": {
+          "type": "string",
+          "description": "Frequently traveled station code pair (e.g., NDLS-BSB).",
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "preferredClass",
+        "preferredBerth",
+        "travelStyle",
+        "dietaryPreference",
+        "favoriteRoute",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedItinerary": {
+      "title": "SavedItinerary",
+      "description": "Stores an AI-generated railway travel itinerary synced to the user's cloud account.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the itinerary owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the railway travel itinerary.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "fromStationCode": {
+          "type": "string",
+          "description": "Origin station code.",
+          "minLength": 2,
+          "maxLength": 10
+        },
+        "toStationCode": {
+          "type": "string",
+          "description": "Destination station code.",
+          "minLength": 2,
+          "maxLength": 10
+        },
+        "trainNumber": {
+          "type": "string",
+          "description": "Recommended train number.",
+          "minLength": 3,
+          "maxLength": 12
+        },
+        "trainName": {
+          "type": "string",
+          "description": "Recommended train name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "daysCount": {
+          "type": "integer",
+          "description": "Trip duration in days (1 to 14)."
+        },
+        "travelTheme": {
+          "type": "string",
+          "description": "Theme of the itinerary.",
+          "enum": ["HERITAGE", "PILGRIMAGE", "FAMILY", "BUDGET", "LUXURY", "BUSINESS"]
+        },
+        "itineraryMarkdown": {
+          "type": "string",
+          "description": "Formatted day-by-day rail and destination plan.",
+          "minLength": 10,
+          "maxLength": 9000
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status of the itinerary.",
+          "enum": ["ACTIVE", "ARCHIVED"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "fromStationCode",
+        "toStationCode",
+        "trainNumber",
+        "trainName",
+        "daysCount",
+        "travelTheme",
+        "itineraryMarkdown",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AiChatMessage": {
+      "title": "AiChatMessage",
+      "description": "Stores a message in the user's Rail Saathi AI travel assistant conversation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the conversation owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sender": {
+          "type": "string",
+          "description": "Message sender role.",
+          "enum": ["USER", "AI"]
+        },
+        "text": {
+          "type": "string",
+          "description": "Message body text.",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "routeContext": {
+          "type": "string",
+          "description": "Route context string (e.g. NDLS-BSB).",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "sender",
+        "text",
+        "routeContext",
+        "createdAt"
+      ]
+    },
+    "UserProfileDoc": {
+      "title": "UserProfileDoc",
+      "description": "Private user account profile and e-Wallet balance isolated per authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "mobile": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 24
+        },
+        "walletBalance": {
+          "type": "number",
+          "description": "Non-negative IRCTC e-Wallet balance in INR (max 500000)."
+        },
+        "aadhaarVerified": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "username",
+        "mobile",
+        "walletBalance",
+        "aadhaarVerified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookedTicketDoc": {
+      "title": "BookedTicketDoc",
+      "description": "Private booked e-ticket and PNR record synced in real time across devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pnrNumber": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 12,
+          "pattern": "^[0-9]{10}$"
+        },
+        "trainNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 12
+        },
+        "trainName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "fromStationCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 10
+        },
+        "fromStationName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "fromCity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "fromState": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "toStationCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 10
+        },
+        "toStationName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "toCity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "toState": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "journeyDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 16
+        },
+        "departureTime": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20
+        },
+        "arrivalTime": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20
+        },
+        "duration": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "coachClass": {
+          "type": "string",
+          "enum": ["1A", "2A", "3A", "3E", "CC", "EC", "SL", "2S", "EV"]
+        },
+        "quota": {
+          "type": "string",
+          "enum": ["GN", "TQ", "PT", "LD", "SS", "HP"]
+        },
+        "passengers": {
+          "type": "array",
+          "description": "Bounded list of 1 to 6 passenger maps."
+        },
+        "totalPaid": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["IPAY_UPI", "E_WALLET", "CREDIT_DEBIT_CARD", "NET_BANKING", "PAY_LATER"]
+        },
+        "transactionId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "platformNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "coachPosition": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180
+        },
+        "chartStatus": {
+          "type": "string",
+          "enum": ["CHART_PREPARED", "CHART_NOT_PREPARED"]
+        },
+        "isTatkal": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["CONFIRMED", "CANCELLED"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "pnrNumber",
+        "trainNumber",
+        "trainName",
+        "fromStationCode",
+        "fromStationName",
+        "fromCity",
+        "fromState",
+        "toStationCode",
+        "toStationName",
+        "toCity",
+        "toState",
+        "journeyDate",
+        "departureTime",
+        "arrivalTime",
+        "duration",
+        "coachClass",
+        "quota",
+        "passengers",
+        "totalPaid",
+        "paymentMethod",
+        "transactionId",
+        "platformNumber",
+        "coachPosition",
+        "chartStatus",
+        "isTatkal",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SeatAlertDoc": {
+      "title": "SeatAlertDoc",
+      "description": "Private dynamic seat availability and flexi-fare drop alert.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trainNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 12
+        },
+        "trainName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "fromStationCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 10
+        },
+        "toStationCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 10
+        },
+        "journeyDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 16
+        },
+        "coachClass": {
+          "type": "string",
+          "enum": ["1A", "2A", "3A", "3E", "CC", "EC", "SL", "2S", "EV"]
+        },
+        "quota": {
+          "type": "string",
+          "enum": ["GN", "TQ", "PT", "LD", "SS", "HP"]
+        },
+        "thresholdSeats": {
+          "type": "integer"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "triggered": {
+          "type": "boolean"
+        },
+        "triggerMessage": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "trainNumber",
+        "trainName",
+        "fromStationCode",
+        "toStationCode",
+        "journeyDate",
+        "coachClass",
+        "quota",
+        "thresholdSeats",
+        "isActive",
+        "triggered",
+        "triggerMessage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MasterPassengerDoc": {
+      "title": "MasterPassengerDoc",
+      "description": "Private reusable passenger profile for rapid Tatkal checkout.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "age": {
+          "type": "integer"
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["MALE", "FEMALE", "TRANSGENDER"]
+        },
+        "berthPreference": {
+          "type": "string",
+          "enum": ["LB", "MB", "UB", "SL", "SU", "SM", "WS", "AS", "MS", "CP", "CB", "NONE"]
+        },
+        "foodPreference": {
+          "type": "string",
+          "enum": ["VEG", "NON_VEG", "NO_FOOD"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "age",
+        "gender",
+        "berthPreference",
+        "foodPreference",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomStationDoc": {
+      "title": "CustomStationDoc",
+      "description": "Private user-added Indian railway station synced across devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 10,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "platforms": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "code",
+        "name",
+        "city",
+        "state",
+        "platforms",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrainSeatInventoryDoc": {
+      "title": "TrainSeatInventoryDoc",
+      "description": "Shared real-time occupied seat numbers for one train, journey date, and coach (no PII).",
+      "type": "object",
+      "properties": {
+        "trainNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 12
+        },
+        "journeyDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 16
+        },
+        "coachName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "occupiedSeats": {
+          "type": "array",
+          "description": "Bounded list (max 120) of occupied seat numbers in this coach."
+        },
+        "revision": {
+          "type": "integer"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "trainNumber",
+        "journeyDate",
+        "coachName",
+        "occupiedSeats",
+        "revision",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LiveTrainStateDoc": {
+      "title": "LiveTrainStateDoc",
+      "description": "Shared operational live running status and dynamic fare surge snapshot for a train (no PII).",
+      "type": "object",
+      "properties": {
+        "trainNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 12
+        },
+        "trainName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "currentStation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "currentStationCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 10
+        },
+        "nextStation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "nextStationCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 10
+        },
+        "delayMinutes": {
+          "type": "integer"
+        },
+        "currentSpeedKmH": {
+          "type": "integer"
+        },
+        "platformNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "distanceCoveredKm": {
+          "type": "integer"
+        },
+        "totalDistanceKm": {
+          "type": "integer"
+        },
+        "bookedSeatsCount": {
+          "type": "integer"
+        },
+        "dynamicSurgeInr": {
+          "type": "integer"
+        },
+        "statusMessage": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180
+        },
+        "lastUpdatedLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "trainNumber",
+        "trainName",
+        "currentStation",
+        "currentStationCode",
+        "nextStation",
+        "nextStationCode",
+        "delayMinutes",
+        "currentSpeedKmH",
+        "platformNumber",
+        "distanceCoveredKm",
+        "totalDistanceKm",
+        "bookedSeatsCount",
+        "dynamicSurgeInr",
+        "statusMessage",
+        "lastUpdatedLabel",
+        "isPublic",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/travelPreferences/{prefId}": {
+      "schema": { "$ref": "#/entities/TravelPreference" },
+      "description": "Private passenger AI travel preferences keyed by user UID."
+    },
+    "/savedItineraries/{itineraryId}": {
+      "schema": { "$ref": "#/entities/SavedItinerary" },
+      "description": "Private AI-generated multi-day railway itineraries per user."
+    },
+    "/aiChatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiChatMessage" },
+      "description": "Private Rail Saathi AI conversation messages per user."
+    },
+    "/userProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfileDoc" },
+      "description": "Private user profile and e-Wallet balance keyed by user UID."
+    },
+    "/bookedTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/BookedTicketDoc" },
+      "description": "Private booked e-tickets and PNRs per user."
+    },
+    "/seatAlerts/{alertId}": {
+      "schema": { "$ref": "#/entities/SeatAlertDoc" },
+      "description": "Private dynamic seat availability and fare drop alerts per user."
+    },
+    "/masterPassengers/{passengerId}": {
+      "schema": { "$ref": "#/entities/MasterPassengerDoc" },
+      "description": "Private saved master passenger list per user."
+    },
+    "/customStations/{stationKey}": {
+      "schema": { "$ref": "#/entities/CustomStationDoc" },
+      "description": "Private user-added Indian railway stations per user."
+    },
+    "/trainSeatInventory/{invKey}": {
+      "schema": { "$ref": "#/entities/TrainSeatInventoryDoc" },
+      "description": "Shared real-time occupied seat map per train, journey date, and coach."
+    },
+    "/liveTrainStates/{trainNumber}": {
+      "schema": { "$ref": "#/entities/LiveTrainStateDoc" },
+      "description": "Shared real-time live train running status and dynamic fare surge snapshot."
+    }
+  }
+}

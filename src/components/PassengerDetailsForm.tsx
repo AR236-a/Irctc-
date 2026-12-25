@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Train, CoachClass, QuotaType, SeatInfo, Passenger, SavedMasterPassenger } from '../types';
 import { BERTH_LABELS } from '../data/trainsData';
-import { Plus, Trash2, Zap, ArrowLeft, ArrowRight, AlertCircle } from 'lucide-react';
+import { getOrderedTrainHalts, computeRouteSegment, RouteSegmentDetails } from '../utils/segmentRoute';
+import { Plus, Trash2, Zap, ArrowLeft, ArrowRight, AlertCircle, MapPin, ArrowLeftRight } from 'lucide-react';
 
 interface PassengerDetailsFormProps {
   train: Train;
@@ -10,8 +11,20 @@ interface PassengerDetailsFormProps {
   selectedSeats: SeatInfo[];
   savedMasterPassengers: SavedMasterPassenger[];
   onBack: () => void;
-  onProceedToPayment: (passengers: Passenger[], insuranceOpted: boolean, autoUpgrade: boolean, bookOnlyIfConfirm: boolean, totalAmount: number) => void;
+  onProceedToPayment: (
+    passengers: Passenger[],
+    insuranceOpted: boolean,
+    autoUpgrade: boolean,
+    bookOnlyIfConfirm: boolean,
+    totalAmount: number,
+    segment?: RouteSegmentDetails
+  ) => void;
   baseFare: number;
+  boardingCode?: string;
+  destinationCode?: string;
+  onBoardingChange?: (code: string) => void;
+  onDestinationChange?: (code: string) => void;
+  onChangeRoute?: () => void;
 }
 
 export const PassengerDetailsForm: React.FC<PassengerDetailsFormProps> = ({
@@ -22,8 +35,23 @@ export const PassengerDetailsForm: React.FC<PassengerDetailsFormProps> = ({
   savedMasterPassengers,
   onBack,
   onProceedToPayment,
-  baseFare
+  baseFare,
+  boardingCode,
+  destinationCode,
+  onBoardingChange,
+  onDestinationChange,
+  onChangeRoute
 }) => {
+  const halts = useMemo(() => getOrderedTrainHalts(train), [train]);
+  const segment = useMemo(
+    () => computeRouteSegment(train, baseFare, boardingCode, destinationCode),
+    [train, baseFare, boardingCode, destinationCode]
+  );
+  const boardingIdx = Math.max(0, halts.findIndex((h) => h.stationCode === segment.fromStation.code));
+  const destIdx = Math.max(
+    boardingIdx + 1,
+    halts.findIndex((h) => h.stationCode === segment.toStation.code)
+  );
   // Initialize passengers based on selected seats or default 1 passenger
   const initialCount = Math.max(1, selectedSeats.length);
   const [passengers, setPassengers] = useState<Passenger[]>(() => {
@@ -101,8 +129,9 @@ export const PassengerDetailsForm: React.FC<PassengerDetailsFormProps> = ({
     }));
   };
 
-  // Fare calculations
-  const totalBaseFare = baseFare * passengers.length;
+  // Fare calculations (uses segment-adjusted fare when boarding/destination changed)
+  const effectiveBaseFare = segment.segmentFare;
+  const totalBaseFare = effectiveBaseFare * passengers.length;
   const convenienceFee = 17.70;
   const travelInsuranceFee = insuranceOpted ? passengers.length * 0.45 : 0;
   const gstAmount = ['1A', '2A', '3A', '3E', 'CC', 'EC', 'EV'].includes(coachClass) ? Math.round(totalBaseFare * 0.05) : 0;
@@ -123,7 +152,7 @@ export const PassengerDetailsForm: React.FC<PassengerDetailsFormProps> = ({
       }
     }
 
-    onProceedToPayment(passengers, insuranceOpted, autoUpgrade, bookOnlyIfConfirm, totalPayable);
+    onProceedToPayment(passengers, insuranceOpted, autoUpgrade, bookOnlyIfConfirm, totalPayable, segment);
   };
 
   return (
@@ -154,6 +183,66 @@ export const PassengerDetailsForm: React.FC<PassengerDetailsFormProps> = ({
             </div>
           </div>
         )}
+      </div>
+
+      {/* Editable Boarding (Origin) & Destination Strip */}
+      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col md:flex-row md:items-end justify-between gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+          <div>
+            <label htmlFor="checkout-select-origin" className="flex items-center gap-1 text-[11px] font-bold text-slate-600 uppercase mb-1">
+              <MapPin className="w-3 h-3 text-[#005288]" />
+              <span>Boarding Station (Origin)</span>
+            </label>
+            <select
+              id="checkout-select-origin"
+              value={segment.fromStation.code}
+              onChange={(e) => onBoardingChange?.(e.target.value)}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#005288]"
+            >
+              {halts.slice(0, Math.max(1, destIdx)).map((h) => (
+                <option key={h.stationCode} value={h.stationCode}>
+                  {h.stationName} ({h.stationCode}){h.departureTime !== '--' ? ` · Dep ${h.departureTime}` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="checkout-select-dest" className="flex items-center gap-1 text-[11px] font-bold text-slate-600 uppercase mb-1">
+              <MapPin className="w-3 h-3 text-[#F15A24]" />
+              <span>Destination Station</span>
+            </label>
+            <select
+              id="checkout-select-dest"
+              value={segment.toStation.code}
+              onChange={(e) => onDestinationChange?.(e.target.value)}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#005288]"
+            >
+              {halts.slice(boardingIdx + 1).map((h) => (
+                <option key={h.stationCode} value={h.stationCode}>
+                  {h.stationName} ({h.stationCode}){h.arrivalTime !== '--' ? ` · Arr ${h.arrivalTime}` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between md:justify-end gap-3 text-xs shrink-0 pb-1">
+          <span className="text-slate-500 font-mono tabular-nums">
+            {segment.departureTime} ➔ {segment.arrivalTime} · {segment.distanceKm} km
+          </span>
+          {onChangeRoute && (
+            <button
+              id="checkout-btn-change-route"
+              type="button"
+              onClick={onChangeRoute}
+              className="text-xs font-bold text-[#005288] hover:text-[#F15A24] flex items-center gap-1 transition whitespace-nowrap shrink-0"
+            >
+              <ArrowLeftRight className="w-3.5 h-3.5" />
+              <span>Change Route</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {errorMsg && (

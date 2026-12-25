@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { User, Lock, KeyRound, ShieldCheck, Zap, ArrowRight, Train, CheckCircle2, RefreshCw, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { UserProfile } from '../types';
 import { SAVED_PASSENGERS } from '../data/trainsData';
+import { signInWithGoogleDetailed } from '../firebase';
+import { GoogleLogoIcon } from './GoogleLogoIcon';
 
 interface LoginScreenProps {
   onLoginSuccess: (user: UserProfile) => void;
@@ -17,7 +19,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, onCont
   const [captchaInput, setCaptchaInput] = useState<string>('');
   const [captchaCode, setCaptchaCode] = useState<string>('R7K9M');
   const [errorMsg, setErrorMsg] = useState<string>('');
+  const [errorTone, setErrorTone] = useState<'ERROR' | 'WARN'>('ERROR');
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState<boolean>(false);
 
   const refreshCaptcha = () => {
     const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -63,7 +67,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, onCont
         walletBalance: 4500.0,
         aadhaarVerified: true,
         savedPassengers: SAVED_PASSENGERS,
-        seatAlerts: []
+        seatAlerts: [],
+        authProvider: 'DEMO',
+        photoURL: null
       };
       onLoginSuccess(user);
     }, 600);
@@ -85,7 +91,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, onCont
           walletBalance: 5420.5,
           aadhaarVerified: true,
           savedPassengers: SAVED_PASSENGERS,
-          seatAlerts: []
+          seatAlerts: [],
+          authProvider: 'DEMO',
+          photoURL: null
         };
       } else if (type === 'TATKAL') {
         user = {
@@ -98,7 +106,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, onCont
           walletBalance: 12500.0,
           aadhaarVerified: true,
           savedPassengers: SAVED_PASSENGERS,
-          seatAlerts: []
+          seatAlerts: [],
+          authProvider: 'DEMO',
+          photoURL: null
         };
       } else {
         user = {
@@ -111,11 +121,48 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, onCont
           walletBalance: 3200.0,
           aadhaarVerified: true,
           savedPassengers: SAVED_PASSENGERS.filter(p => p.fullName.includes('Senior')),
-          seatAlerts: []
+          seatAlerts: [],
+          authProvider: 'DEMO',
+          photoURL: null
         };
       }
       onLoginSuccess(user);
     }, 500);
+  };
+
+  const handleGoogleCloudSignIn = async () => {
+    setErrorMsg('');
+    setErrorTone('ERROR');
+    setIsGoogleLoading(true);
+    try {
+      const res = await signInWithGoogleDetailed();
+      if (!res.user) {
+        setErrorTone(res.cancelled ? 'WARN' : 'ERROR');
+        setErrorMsg(res.errorMessage || 'Google Sign-In could not be completed. Please try again.');
+        return;
+      }
+      const fbUser = res.user;
+      onLoginSuccess({
+        username: fbUser.email?.split('@')[0] || 'google_rail_user',
+        fullName: fbUser.displayName || 'IRCTC Passenger',
+        email: fbUser.email || '',
+        mobile: '',
+        isLoggedIn: true,
+        mPinSet: false,
+        walletBalance: 0,
+        aadhaarVerified: false,
+        savedPassengers: [],
+        seatAlerts: [],
+        photoURL: fbUser.photoURL || null,
+        authProvider: 'GOOGLE',
+        firebaseUid: fbUser.uid,
+      });
+    } catch {
+      setErrorTone('ERROR');
+      setErrorMsg('Could not sign in with Google right now. You can continue in Guest Local mode.');
+    } finally {
+      setIsGoogleLoading(false);
+    }
   };
 
   return (
@@ -151,16 +198,68 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, onCont
         <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-md overflow-hidden p-6 md:p-8">
           
           {/* Header */}
-          <div className="text-center mb-6">
+          <div className="text-center mb-5">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-50 text-[#005288] border border-blue-100 mb-3">
               <Lock className="w-6 h-6" />
             </div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">IRCTC User Authentication</h1>
-            <p className="text-xs text-slate-500 mt-1">Sign in to book tickets, access favourite seat selector, and manage live PNR</p>
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Sign in to RailConnect</h1>
+            <p className="text-xs text-slate-500 mt-1">Sync tickets, live alerts, and preferences across devices</p>
+          </div>
+
+          {/* Primary Google Sign-In CTA */}
+          <div className="mb-5">
+            <button
+              id="btn-google-cloud-login"
+              type="button"
+              onClick={handleGoogleCloudSignIn}
+              disabled={isGoogleLoading || isLoading}
+              className="w-full py-3 px-4 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-800 border border-slate-300 hover:border-slate-400 font-semibold text-sm rounded-lg shadow-xs transition flex items-center justify-center gap-3 disabled:opacity-60 whitespace-nowrap"
+            >
+              {isGoogleLoading ? (
+                <>
+                  <RefreshCw className="w-4 h-4 animate-spin text-[#005288]" />
+                  <span>Opening Google Sign-In...</span>
+                </>
+              ) : (
+                <>
+                  <GoogleLogoIcon className="w-5 h-5 shrink-0" />
+                  <span>Continue with Google</span>
+                </>
+              )}
+            </button>
+            <p className="text-[11px] text-slate-500 text-center mt-2">
+              Recommended · Real-time Cloud Firestore sync with your Google account
+            </p>
+          </div>
+
+          {errorMsg && (
+            <div
+              role="alert"
+              className={`mb-4 p-3 rounded-lg flex items-start gap-2 text-xs border ${
+                errorTone === 'WARN'
+                  ? 'bg-amber-50 border-amber-200 text-amber-800'
+                  : 'bg-rose-50 border-rose-200 text-rose-700'
+              }`}
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          {/* Divider */}
+          <div className="relative my-5">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-slate-200" />
+            </div>
+            <div className="relative flex justify-center">
+              <span className="bg-white px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Or use mPIN / Demo login
+              </span>
+            </div>
           </div>
 
           {/* Mode Switcher (4-Digit mPIN vs Username & Password) */}
-          <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-lg border border-slate-200 mb-6">
+          <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-lg border border-slate-200 mb-5">
             <button
               id="tab-auth-mpin"
               type="button"
@@ -189,13 +288,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, onCont
               <span>User ID & Password</span>
             </button>
           </div>
-
-          {errorMsg && (
-            <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-center gap-2 text-rose-700 text-xs">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
 
           <form onSubmit={handleLogin} className="space-y-4">
             {authMode === 'MPIN' ? (
@@ -403,13 +495,15 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, onCont
             </div>
           </div>
 
-          <div className="mt-4 text-center">
+          <div className="mt-4 pt-4 border-t border-slate-100 text-center">
             <button
+              id="btn-continue-guest-bottom"
               type="button"
               onClick={onContinueAsGuest}
-              className="text-xs text-slate-500 hover:text-slate-800 transition underline"
+              disabled={isGoogleLoading || isLoading}
+              className="text-xs text-slate-600 hover:text-[#005288] font-medium transition underline underline-offset-2 disabled:opacity-50"
             >
-              Skip login & explore trains as guest
+              Skip login &amp; explore trains in Guest Local mode
             </button>
           </div>
         </div>

@@ -1,0 +1,959 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global Safety Net (Default Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Reusable Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    // Validation Blueprint 1: TravelPreference
+    function isValidTravelPreference(data) {
+      return data.keys().hasAll([
+          'userId',
+          'preferredClass',
+          'preferredBerth',
+          'travelStyle',
+          'dietaryPreference',
+          'favoriteRoute',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'preferredClass',
+          'preferredBerth',
+          'travelStyle',
+          'dietaryPreference',
+          'favoriteRoute',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.preferredClass is string
+        && data.preferredClass.size() >= 2
+        && data.preferredClass.size() <= 4
+        && data.preferredClass in ['1A', '2A', '3A', '3E', 'CC', 'EC', 'SL', '2S', 'EV']
+        && data.preferredBerth is string
+        && data.preferredBerth.size() >= 2
+        && data.preferredBerth.size() <= 4
+        && data.preferredBerth in ['LB', 'MB', 'UB', 'SL', 'SU', 'SM', 'WS', 'AS', 'MS', 'CP', 'CB', 'NONE']
+        && data.travelStyle is string
+        && data.travelStyle.size() >= 5
+        && data.travelStyle.size() <= 20
+        && data.travelStyle in ['FASTEST', 'BUDGET', 'COMFORT_SENIOR', 'TATKAL_PRO', 'SCENIC']
+        && data.dietaryPreference is string
+        && data.dietaryPreference.size() >= 3
+        && data.dietaryPreference.size() <= 10
+        && data.dietaryPreference in ['VEG', 'NON_VEG', 'JAIN', 'NO_FOOD']
+        && data.favoriteRoute is string
+        && data.favoriteRoute.size() >= 3
+        && data.favoriteRoute.size() <= 32
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint 2: SavedItinerary
+    function isValidSavedItinerary(data) {
+      return data.keys().hasAll([
+          'userId',
+          'title',
+          'fromStationCode',
+          'toStationCode',
+          'trainNumber',
+          'trainName',
+          'daysCount',
+          'travelTheme',
+          'itineraryMarkdown',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'title',
+          'fromStationCode',
+          'toStationCode',
+          'trainNumber',
+          'trainName',
+          'daysCount',
+          'travelTheme',
+          'itineraryMarkdown',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 2
+        && data.title.size() <= 160
+        && data.fromStationCode is string
+        && data.fromStationCode.size() >= 2
+        && data.fromStationCode.size() <= 10
+        && data.toStationCode is string
+        && data.toStationCode.size() >= 2
+        && data.toStationCode.size() <= 10
+        && data.trainNumber is string
+        && data.trainNumber.size() >= 3
+        && data.trainNumber.size() <= 12
+        && data.trainName is string
+        && data.trainName.size() >= 2
+        && data.trainName.size() <= 100
+        && data.daysCount is int
+        && data.daysCount >= 1
+        && data.daysCount <= 14
+        && data.travelTheme is string
+        && data.travelTheme.size() >= 6
+        && data.travelTheme.size() <= 16
+        && data.travelTheme in ['HERITAGE', 'PILGRIMAGE', 'FAMILY', 'BUDGET', 'LUXURY', 'BUSINESS']
+        && data.itineraryMarkdown is string
+        && data.itineraryMarkdown.size() >= 10
+        && data.itineraryMarkdown.size() <= 9000
+        && data.status is string
+        && data.status.size() >= 6
+        && data.status.size() <= 10
+        && data.status in ['ACTIVE', 'ARCHIVED']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint 3: AiChatMessage
+    function isValidAiChatMessage(data) {
+      return data.keys().hasAll([
+          'userId',
+          'sender',
+          'text',
+          'routeContext',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'sender',
+          'text',
+          'routeContext',
+          'createdAt'
+        ])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.sender is string
+        && data.sender.size() >= 2
+        && data.sender.size() <= 4
+        && data.sender in ['USER', 'AI']
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 8000
+        && data.routeContext is string
+        && data.routeContext.size() >= 1
+        && data.routeContext.size() <= 64
+        && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint 4: UserProfileDoc
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'userId',
+          'fullName',
+          'username',
+          'mobile',
+          'walletBalance',
+          'aadhaarVerified',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'fullName',
+          'username',
+          'mobile',
+          'walletBalance',
+          'aadhaarVerified',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.fullName is string
+        && data.fullName.size() >= 1
+        && data.fullName.size() <= 100
+        && data.username is string
+        && data.username.size() >= 1
+        && data.username.size() <= 64
+        && data.mobile is string
+        && data.mobile.size() >= 5
+        && data.mobile.size() <= 24
+        && (data.walletBalance is int || data.walletBalance is float)
+        && data.walletBalance >= 0
+        && data.walletBalance <= 500000
+        && data.aadhaarVerified is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint 5: BookedTicketDoc
+    function isValidBookedTicket(data) {
+      return data.keys().hasAll([
+          'userId',
+          'pnrNumber',
+          'trainNumber',
+          'trainName',
+          'fromStationCode',
+          'fromStationName',
+          'fromCity',
+          'fromState',
+          'toStationCode',
+          'toStationName',
+          'toCity',
+          'toState',
+          'journeyDate',
+          'departureTime',
+          'arrivalTime',
+          'duration',
+          'coachClass',
+          'quota',
+          'passengers',
+          'totalPaid',
+          'paymentMethod',
+          'transactionId',
+          'platformNumber',
+          'coachPosition',
+          'chartStatus',
+          'isTatkal',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'pnrNumber',
+          'trainNumber',
+          'trainName',
+          'fromStationCode',
+          'fromStationName',
+          'fromCity',
+          'fromState',
+          'toStationCode',
+          'toStationName',
+          'toCity',
+          'toState',
+          'journeyDate',
+          'departureTime',
+          'arrivalTime',
+          'duration',
+          'coachClass',
+          'quota',
+          'passengers',
+          'totalPaid',
+          'paymentMethod',
+          'transactionId',
+          'platformNumber',
+          'coachPosition',
+          'chartStatus',
+          'isTatkal',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.pnrNumber is string
+        && data.pnrNumber.size() == 10
+        && data.pnrNumber.matches('^[0-9]{10}$')
+        && data.trainNumber is string
+        && data.trainNumber.size() >= 3
+        && data.trainNumber.size() <= 12
+        && data.trainName is string
+        && data.trainName.size() >= 2
+        && data.trainName.size() <= 120
+        && data.fromStationCode is string
+        && data.fromStationCode.size() >= 2
+        && data.fromStationCode.size() <= 10
+        && data.fromStationName is string
+        && data.fromStationName.size() >= 2
+        && data.fromStationName.size() <= 100
+        && data.fromCity is string
+        && data.fromCity.size() >= 1
+        && data.fromCity.size() <= 64
+        && data.fromState is string
+        && data.fromState.size() >= 1
+        && data.fromState.size() <= 64
+        && data.toStationCode is string
+        && data.toStationCode.size() >= 2
+        && data.toStationCode.size() <= 10
+        && data.toStationName is string
+        && data.toStationName.size() >= 2
+        && data.toStationName.size() <= 100
+        && data.toCity is string
+        && data.toCity.size() >= 1
+        && data.toCity.size() <= 64
+        && data.toState is string
+        && data.toState.size() >= 1
+        && data.toState.size() <= 64
+        && data.journeyDate is string
+        && data.journeyDate.size() >= 8
+        && data.journeyDate.size() <= 16
+        && data.departureTime is string
+        && data.departureTime.size() >= 2
+        && data.departureTime.size() <= 20
+        && data.arrivalTime is string
+        && data.arrivalTime.size() >= 2
+        && data.arrivalTime.size() <= 20
+        && data.duration is string
+        && data.duration.size() >= 2
+        && data.duration.size() <= 24
+        && data.coachClass is string
+        && data.coachClass.size() >= 2
+        && data.coachClass.size() <= 4
+        && data.coachClass in ['1A', '2A', '3A', '3E', 'CC', 'EC', 'SL', '2S', 'EV']
+        && data.quota is string
+        && data.quota.size() >= 2
+        && data.quota.size() <= 4
+        && data.quota in ['GN', 'TQ', 'PT', 'LD', 'SS', 'HP']
+        && data.passengers is list
+        && data.passengers.size() >= 1
+        && data.passengers.size() <= 6
+        && data.passengers[0] is map
+        && (data.totalPaid is int || data.totalPaid is float)
+        && data.totalPaid >= 0
+        && data.totalPaid <= 250000
+        && data.paymentMethod is string
+        && data.paymentMethod.size() >= 6
+        && data.paymentMethod.size() <= 20
+        && data.paymentMethod in ['IPAY_UPI', 'E_WALLET', 'CREDIT_DEBIT_CARD', 'NET_BANKING', 'PAY_LATER']
+        && data.transactionId is string
+        && data.transactionId.size() >= 3
+        && data.transactionId.size() <= 64
+        && data.platformNumber is string
+        && data.platformNumber.size() >= 1
+        && data.platformNumber.size() <= 8
+        && data.coachPosition is string
+        && data.coachPosition.size() >= 2
+        && data.coachPosition.size() <= 180
+        && data.chartStatus is string
+        && data.chartStatus.size() >= 10
+        && data.chartStatus.size() <= 24
+        && data.chartStatus in ['CHART_PREPARED', 'CHART_NOT_PREPARED']
+        && data.isTatkal is bool
+        && data.status is string
+        && data.status.size() >= 8
+        && data.status.size() <= 12
+        && data.status in ['CONFIRMED', 'CANCELLED']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint 6: SeatAlertDoc
+    function isValidSeatAlert(data) {
+      return data.keys().hasAll([
+          'userId',
+          'trainNumber',
+          'trainName',
+          'fromStationCode',
+          'toStationCode',
+          'journeyDate',
+          'coachClass',
+          'quota',
+          'thresholdSeats',
+          'isActive',
+          'triggered',
+          'triggerMessage',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'trainNumber',
+          'trainName',
+          'fromStationCode',
+          'toStationCode',
+          'journeyDate',
+          'coachClass',
+          'quota',
+          'thresholdSeats',
+          'isActive',
+          'triggered',
+          'triggerMessage',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.trainNumber is string
+        && data.trainNumber.size() >= 3
+        && data.trainNumber.size() <= 12
+        && data.trainName is string
+        && data.trainName.size() >= 2
+        && data.trainName.size() <= 120
+        && data.fromStationCode is string
+        && data.fromStationCode.size() >= 2
+        && data.fromStationCode.size() <= 10
+        && data.toStationCode is string
+        && data.toStationCode.size() >= 2
+        && data.toStationCode.size() <= 10
+        && data.journeyDate is string
+        && data.journeyDate.size() >= 8
+        && data.journeyDate.size() <= 16
+        && data.coachClass is string
+        && data.coachClass.size() >= 2
+        && data.coachClass.size() <= 4
+        && data.coachClass in ['1A', '2A', '3A', '3E', 'CC', 'EC', 'SL', '2S', 'EV']
+        && data.quota is string
+        && data.quota.size() >= 2
+        && data.quota.size() <= 4
+        && data.quota in ['GN', 'TQ', 'PT', 'LD', 'SS', 'HP']
+        && data.thresholdSeats is int
+        && data.thresholdSeats >= 1
+        && data.thresholdSeats <= 20
+        && data.isActive is bool
+        && data.triggered is bool
+        && data.triggerMessage is string
+        && data.triggerMessage.size() <= 240
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint 7: MasterPassengerDoc
+    function isValidMasterPassenger(data) {
+      return data.keys().hasAll([
+          'userId',
+          'fullName',
+          'age',
+          'gender',
+          'berthPreference',
+          'foodPreference',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'fullName',
+          'age',
+          'gender',
+          'berthPreference',
+          'foodPreference',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 100
+        && data.age is int
+        && data.age >= 1
+        && data.age <= 120
+        && data.gender is string
+        && data.gender.size() >= 4
+        && data.gender.size() <= 12
+        && data.gender in ['MALE', 'FEMALE', 'TRANSGENDER']
+        && data.berthPreference is string
+        && data.berthPreference.size() >= 2
+        && data.berthPreference.size() <= 4
+        && data.berthPreference in ['LB', 'MB', 'UB', 'SL', 'SU', 'SM', 'WS', 'AS', 'MS', 'CP', 'CB', 'NONE']
+        && data.foodPreference is string
+        && data.foodPreference.size() >= 3
+        && data.foodPreference.size() <= 10
+        && data.foodPreference in ['VEG', 'NON_VEG', 'NO_FOOD']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint 8: CustomStationDoc
+    function isValidCustomStation(data) {
+      return data.keys().hasAll([
+          'userId',
+          'code',
+          'name',
+          'city',
+          'state',
+          'platforms',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'code',
+          'name',
+          'city',
+          'state',
+          'platforms',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.code is string
+        && data.code.size() >= 2
+        && data.code.size() <= 10
+        && data.code.matches('^[A-Z0-9]+$')
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 120
+        && data.city is string
+        && data.city.size() >= 1
+        && data.city.size() <= 80
+        && data.state is string
+        && data.state.size() >= 1
+        && data.state.size() <= 80
+        && data.platforms is int
+        && data.platforms >= 1
+        && data.platforms <= 30
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint 9: TrainSeatInventoryDoc (Shared, No PII)
+    function isValidTrainSeatInventory(data) {
+      return data.keys().hasAll([
+          'trainNumber',
+          'journeyDate',
+          'coachName',
+          'occupiedSeats',
+          'revision',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'trainNumber',
+          'journeyDate',
+          'coachName',
+          'occupiedSeats',
+          'revision',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.trainNumber is string
+        && data.trainNumber.size() >= 3
+        && data.trainNumber.size() <= 12
+        && data.journeyDate is string
+        && data.journeyDate.size() >= 8
+        && data.journeyDate.size() <= 16
+        && data.coachName is string
+        && data.coachName.size() >= 1
+        && data.coachName.size() <= 8
+        && data.occupiedSeats is list
+        && data.occupiedSeats.size() <= 120
+        && (data.occupiedSeats.size() == 0 || data.occupiedSeats[0] is int)
+        && data.revision is int
+        && data.revision >= 1
+        && data.revision <= 1000000
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 1
+        && data.updatedBy.size() <= 128
+        && data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.updatedBy == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint 10: LiveTrainStateDoc (Shared, No PII)
+    function isValidLiveTrainState(data) {
+      return data.keys().hasAll([
+          'trainNumber',
+          'trainName',
+          'currentStation',
+          'currentStationCode',
+          'nextStation',
+          'nextStationCode',
+          'delayMinutes',
+          'currentSpeedKmH',
+          'platformNumber',
+          'distanceCoveredKm',
+          'totalDistanceKm',
+          'bookedSeatsCount',
+          'dynamicSurgeInr',
+          'statusMessage',
+          'lastUpdatedLabel',
+          'isPublic',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'trainNumber',
+          'trainName',
+          'currentStation',
+          'currentStationCode',
+          'nextStation',
+          'nextStationCode',
+          'delayMinutes',
+          'currentSpeedKmH',
+          'platformNumber',
+          'distanceCoveredKm',
+          'totalDistanceKm',
+          'bookedSeatsCount',
+          'dynamicSurgeInr',
+          'statusMessage',
+          'lastUpdatedLabel',
+          'isPublic',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.trainNumber is string
+        && data.trainNumber.size() >= 3
+        && data.trainNumber.size() <= 12
+        && data.trainName is string
+        && data.trainName.size() >= 2
+        && data.trainName.size() <= 120
+        && data.currentStation is string
+        && data.currentStation.size() >= 2
+        && data.currentStation.size() <= 100
+        && data.currentStationCode is string
+        && data.currentStationCode.size() >= 2
+        && data.currentStationCode.size() <= 10
+        && data.nextStation is string
+        && data.nextStation.size() >= 2
+        && data.nextStation.size() <= 100
+        && data.nextStationCode is string
+        && data.nextStationCode.size() >= 2
+        && data.nextStationCode.size() <= 10
+        && data.delayMinutes is int
+        && data.delayMinutes >= 0
+        && data.delayMinutes <= 1440
+        && data.currentSpeedKmH is int
+        && data.currentSpeedKmH >= 0
+        && data.currentSpeedKmH <= 220
+        && data.platformNumber is string
+        && data.platformNumber.size() >= 1
+        && data.platformNumber.size() <= 8
+        && data.distanceCoveredKm is int
+        && data.distanceCoveredKm >= 0
+        && data.distanceCoveredKm <= 6000
+        && data.totalDistanceKm is int
+        && data.totalDistanceKm >= 1
+        && data.totalDistanceKm <= 6000
+        && data.bookedSeatsCount is int
+        && data.bookedSeatsCount >= 0
+        && data.bookedSeatsCount <= 50000
+        && data.dynamicSurgeInr is int
+        && data.dynamicSurgeInr >= 0
+        && data.dynamicSurgeInr <= 5000
+        && data.statusMessage is string
+        && data.statusMessage.size() >= 2
+        && data.statusMessage.size() <= 180
+        && data.lastUpdatedLabel is string
+        && data.lastUpdatedLabel.size() >= 2
+        && data.lastUpdatedLabel.size() <= 64
+        && data.isPublic is bool
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 1
+        && data.updatedBy.size() <= 128
+        && data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.updatedBy == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection 1: /travelPreferences/{prefId}
+    match /travelPreferences/{prefId} {
+      allow get: if isSignedIn() && isValidId(prefId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(prefId)
+        && prefId == request.auth.uid
+        && isValidTravelPreference(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(prefId)
+        && isValidTravelPreference(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'preferredClass',
+            'preferredBerth',
+            'travelStyle',
+            'dietaryPreference',
+            'favoriteRoute',
+            'updatedAt'
+          ])
+        );
+      allow delete: if isSignedIn() && isValidId(prefId) && existing().userId == request.auth.uid;
+    }
+
+    // Collection 2: /savedItineraries/{itineraryId}
+    match /savedItineraries/{itineraryId} {
+      allow get: if isSignedIn() && isValidId(itineraryId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(itineraryId)
+        && isValidSavedItinerary(incoming())
+        && incoming().status == 'ACTIVE'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(itineraryId)
+        && isValidSavedItinerary(incoming())
+        && existing().userId == request.auth.uid
+        && existing().status != 'ARCHIVED'
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'itineraryMarkdown', 'updatedAt']) ||
+          (incoming().status == 'ARCHIVED' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+      allow delete: if isSignedIn() && isValidId(itineraryId) && existing().userId == request.auth.uid;
+    }
+
+    // Collection 3: /aiChatMessages/{messageId}
+    match /aiChatMessages/{messageId} {
+      allow get: if isSignedIn() && isValidId(messageId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(messageId)
+        && isValidAiChatMessage(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(messageId) && existing().userId == request.auth.uid;
+    }
+
+    // Collection 4: /userProfiles/{userId}
+    match /userProfiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().walletBalance <= 15000
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Update display profile fields
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'username', 'mobile', 'updatedAt']) ||
+          // Action 2: Wallet deduction for ticket booking
+          (incoming().walletBalance <= existing().walletBalance && incoming().diff(existing()).affectedKeys().hasOnly(['walletBalance', 'updatedAt'])) ||
+          // Action 3: Bounded wallet top-up
+          (incoming().walletBalance <= existing().walletBalance + 25000 && incoming().diff(existing()).affectedKeys().hasOnly(['walletBalance', 'updatedAt']))
+        );
+      allow delete: if isSignedIn() && isValidId(userId) && existing().userId == request.auth.uid;
+    }
+
+    // Collection 5: /bookedTickets/{ticketId}
+    match /bookedTickets/{ticketId} {
+      allow get: if isSignedIn() && isValidId(ticketId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(ticketId)
+        && isValidBookedTicket(incoming())
+        && incoming().status == 'CONFIRMED'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(ticketId)
+        && isValidBookedTicket(incoming())
+        && existing().userId == request.auth.uid
+        && existing().status != 'CANCELLED'
+        && incoming().userId == existing().userId
+        && incoming().pnrNumber == existing().pnrNumber
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Cancel Ticket (Terminal State Transition)
+          (incoming().status == 'CANCELLED' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          // Action 2: Chart status update
+          incoming().diff(existing()).affectedKeys().hasOnly(['chartStatus', 'platformNumber', 'updatedAt'])
+        );
+      allow delete: if isSignedIn() && isValidId(ticketId) && existing().userId == request.auth.uid;
+    }
+
+    // Collection 6: /seatAlerts/{alertId}
+    match /seatAlerts/{alertId} {
+      allow get: if isSignedIn() && isValidId(alertId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(alertId)
+        && isValidSeatAlert(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(alertId)
+        && isValidSeatAlert(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['isActive', 'triggered', 'triggerMessage', 'updatedAt'])
+        );
+      allow delete: if isSignedIn() && isValidId(alertId) && existing().userId == request.auth.uid;
+    }
+
+    // Collection 7: /masterPassengers/{passengerId}
+    match /masterPassengers/{passengerId} {
+      allow get: if isSignedIn() && isValidId(passengerId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(passengerId)
+        && isValidMasterPassenger(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(passengerId)
+        && isValidMasterPassenger(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'age', 'gender', 'berthPreference', 'foodPreference', 'updatedAt'])
+        );
+      allow delete: if isSignedIn() && isValidId(passengerId) && existing().userId == request.auth.uid;
+    }
+
+    // Collection 8: /customStations/{stationKey}
+    match /customStations/{stationKey} {
+      allow get: if isSignedIn() && isValidId(stationKey) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(stationKey)
+        && isValidCustomStation(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(stationKey)
+        && isValidCustomStation(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().code == existing().code
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'city', 'state', 'platforms', 'updatedAt'])
+        );
+      allow delete: if isSignedIn() && isValidId(stationKey) && existing().userId == request.auth.uid;
+    }
+
+    // Collection 9: /trainSeatInventory/{invKey} (Shared, Non-PII)
+    match /trainSeatInventory/{invKey} {
+      allow get: if isSignedIn() && isValidId(invKey);
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(invKey)
+        && isValidTrainSeatInventory(incoming())
+        && incoming().revision == 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(invKey)
+        && isValidTrainSeatInventory(incoming())
+        && incoming().trainNumber == existing().trainNumber
+        && incoming().journeyDate == existing().journeyDate
+        && incoming().coachName == existing().coachName
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().revision == existing().revision + 1
+        && incoming().occupiedSeats.size() >= existing().occupiedSeats.size()
+        && incoming().occupiedSeats.hasAll(existing().occupiedSeats)
+        && incoming().occupiedSeats.size() <= existing().occupiedSeats.size() + 6
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['occupiedSeats', 'revision', 'updatedBy', 'updatedAt'])
+        );
+      allow delete: if false;
+    }
+
+    // Collection 10: /liveTrainStates/{trainNumber} (Shared, Non-PII)
+    match /liveTrainStates/{trainNumber} {
+      allow get: if isSignedIn() && isValidId(trainNumber);
+      allow list: if isSignedIn() && existing().isPublic == true;
+      allow create: if isSignedIn()
+        && isValidId(trainNumber)
+        && isValidLiveTrainState(incoming())
+        && incoming().isPublic == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(trainNumber)
+        && isValidLiveTrainState(incoming())
+        && incoming().trainNumber == existing().trainNumber
+        && incoming().isPublic == existing().isPublic
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Live GPS / running status refresh
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'currentStation',
+            'currentStationCode',
+            'nextStation',
+            'nextStationCode',
+            'delayMinutes',
+            'currentSpeedKmH',
+            'platformNumber',
+            'distanceCoveredKm',
+            'statusMessage',
+            'lastUpdatedLabel',
+            'updatedBy',
+            'updatedAt'
+          ]) ||
+          // Action 2: Booking count & dynamic surge increment
+          (
+            incoming().bookedSeatsCount >= existing().bookedSeatsCount &&
+            incoming().bookedSeatsCount <= existing().bookedSeatsCount + 6 &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'bookedSeatsCount',
+              'dynamicSurgeInr',
+              'lastUpdatedLabel',
+              'updatedBy',
+              'updatedAt'
+            ])
+          )
+        );
+      allow delete: if false;
+    }
+  }
+}

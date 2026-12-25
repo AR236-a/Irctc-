@@ -1,9 +1,12 @@
-import React, { useState, useMemo } from 'react';
-import { CoachClass, SeatInfo, BerthPreference } from '../types';
+import React, { useState, useMemo, useEffect } from 'react';
+import { CoachClass, SeatInfo, Train } from '../types';
 import { generateCoachSeats, BERTH_LABELS } from '../data/trainsData';
-import { Sparkles, Check, X, Users, Eye, Info, ChevronRight } from 'lucide-react';
+import { subscribeCoachSeatInventory, isVerifiedCloudUser, FirebaseUser } from '../firebase';
+import { getOrderedTrainHalts, computeRouteSegment } from '../utils/segmentRoute';
+import { Sparkles, Check, X, Users, Eye, Info, ChevronRight, Cloud, MapPin, ArrowLeftRight } from 'lucide-react';
 
 interface InteractiveCoachSeatMapProps {
+  train?: Train;
   trainNumber: string;
   trainName: string;
   coachClass: CoachClass;
@@ -17,9 +20,19 @@ interface InteractiveCoachSeatMapProps {
   onClose: () => void;
   currentFare: number;
   isTatkal: boolean;
+  journeyDate?: string;
+  firebaseUser?: FirebaseUser | null;
+  isOfflineMode?: boolean;
+  onLiveConflict?: (seatLabel: string) => void;
+  boardingCode?: string;
+  destinationCode?: string;
+  onBoardingChange?: (code: string) => void;
+  onDestinationChange?: (code: string) => void;
+  onChangeRoute?: () => void;
 }
 
 export const InteractiveCoachSeatMap: React.FC<InteractiveCoachSeatMapProps> = ({
+  train,
   trainNumber,
   trainName,
   coachClass,
@@ -32,12 +45,83 @@ export const InteractiveCoachSeatMap: React.FC<InteractiveCoachSeatMapProps> = (
   onConfirmSelection,
   onClose,
   currentFare,
-  isTatkal
+  isTatkal,
+  journeyDate = new Date().toISOString().split('T')[0],
+  firebaseUser = null,
+  isOfflineMode = false,
+  onLiveConflict,
+  boardingCode,
+  destinationCode,
+  onBoardingChange,
+  onDestinationChange,
+  onChangeRoute
 }) => {
-  // Generate seats for current coach
+  const [liveOccupiedNumbers, setLiveOccupiedNumbers] = useState<number[]>([]);
+  const [liveRevision, setLiveRevision] = useState<number | null>(null);
+  const isLiveSyncEnabled = isVerifiedCloudUser(firebaseUser) && !isOfflineMode;
+
+  const halts = useMemo(() => (train ? getOrderedTrainHalts(train) : []), [train]);
+  const segment = useMemo(
+    () => (train ? computeRouteSegment(train, currentFare, boardingCode, destinationCode) : null),
+    [train, currentFare, boardingCode, destinationCode]
+  );
+  const effectiveFare = segment ? segment.segmentFare : currentFare;
+  const boardingIdx = useMemo(
+    () => (segment ? Math.max(0, halts.findIndex((h) => h.stationCode === segment.fromStation.code)) : 0),
+    [halts, segment]
+  );
+  const destIdx = useMemo(
+    () =>
+      segment
+        ? Math.max(boardingIdx + 1, halts.findIndex((h) => h.stationCode === segment.toStation.code))
+        : Math.max(1, halts.length - 1),
+    [halts, segment, boardingIdx]
+  );
+
+  useEffect(() => {
+    setLiveOccupiedNumbers([]);
+    setLiveRevision(null);
+    if (!isLiveSyncEnabled) return;
+    const unsubscribe = subscribeCoachSeatInventory(
+      trainNumber,
+      journeyDate,
+      coachName,
+      (inventory) => {
+        if (inventory) {
+          setLiveOccupiedNumbers(inventory.occupiedSeats);
+          setLiveRevision(inventory.revision);
+        } else {
+          setLiveOccupiedNumbers([]);
+          setLiveRevision(null);
+        }
+      },
+      () => {
+        setLiveOccupiedNumbers([]);
+      }
+    );
+    return unsubscribe;
+  }, [isLiveSyncEnabled, trainNumber, journeyDate, coachName]);
+
+  // If another user claims a seat while we have it selected, deselect it cleanly
+  useEffect(() => {
+    if (liveOccupiedNumbers.length === 0) return;
+    selectedSeats.forEach((sel) => {
+      if (sel.coachName === coachName && liveOccupiedNumbers.includes(sel.seatNumber)) {
+        onToggleSeat(sel);
+        onLiveConflict?.(`${sel.coachName}-${sel.seatNumber}`);
+      }
+    });
+  }, [liveOccupiedNumbers, coachName]);
+
+  // Generate seats for current coach and overlay live Firestore occupancy
   const seats = useMemo(() => {
-    return generateCoachSeats(coachClass, coachName);
-  }, [coachClass, coachName]);
+    const base = generateCoachSeats(coachClass, coachName);
+    if (liveOccupiedNumbers.length === 0) return base;
+    const liveSet = new Set(liveOccupiedNumbers);
+    return base.map((seat) =>
+      liveSet.has(seat.seatNumber) ? { ...seat, status: 'OCCUPIED' as const } : seat
+    );
+  }, [coachClass, coachName, liveOccupiedNumbers]);
 
   // Group seats by Bay/Cabin/Row
   const groupedSeats: Record<string, SeatInfo[]> = useMemo(() => {
@@ -120,10 +204,16 @@ export const InteractiveCoachSeatMap: React.FC<InteractiveCoachSeatMapProps> = (
                   ⚡ Tatkal Quota
                 </span>
               )}
+              {isLiveSyncEnabled && (
+                <span className="px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-300/40 text-emerald-100 font-semibold text-[11px] flex items-center gap-1">
+                  <Cloud className="w-3 h-3" />
+                  <span>Live Sync{liveRevision ? ` · rev ${liveRevision}` : ''}</span>
+                </span>
+              )}
               <h2 className="text-lg font-bold text-white tracking-tight">Select My Favourite Seat / Berth</h2>
             </div>
             <p className="text-xs text-white/80 mt-0.5">
-              {trainNumber} - {trainName} • Coach <span className="font-bold text-white">{coachName}</span> • Choose up to {maxSeats} seat{maxSeats > 1 ? 's' : ''}
+              {trainNumber} - {trainName} • Coach <span className="font-bold text-white">{coachName}</span> • Date {journeyDate} • Choose up to {maxSeats} seat{maxSeats > 1 ? 's' : ''}
             </p>
           </div>
 
@@ -136,6 +226,76 @@ export const InteractiveCoachSeatMap: React.FC<InteractiveCoachSeatMapProps> = (
             <X className="w-5 h-5" />
           </button>
         </div>
+
+        {/* Boarding & Destination Route Strip */}
+        {train && halts.length >= 2 && segment && (
+          <div className="px-6 py-2.5 bg-blue-50/70 border-b border-blue-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#005288] shrink-0" />
+                <label htmlFor="seatmap-select-origin" className="text-[11px] font-bold text-slate-600 whitespace-nowrap">
+                  Boarding:
+                </label>
+                <select
+                  id="seatmap-select-origin"
+                  value={segment.fromStation.code}
+                  onChange={(e) => {
+                    const nextCode = e.target.value;
+                    onBoardingChange?.(nextCode);
+                  }}
+                  className="bg-white border border-slate-300 rounded-md px-2 py-1 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#005288]"
+                >
+                  {halts.slice(0, Math.max(1, destIdx)).map((h) => (
+                    <option key={h.stationCode} value={h.stationCode}>
+                      {h.stationName} ({h.stationCode}){h.departureTime !== '--' ? ` · ${h.departureTime}` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <span aria-hidden="true" className="text-slate-400 font-bold">➔</span>
+
+              <div className="flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#F15A24] shrink-0" />
+                <label htmlFor="seatmap-select-dest" className="text-[11px] font-bold text-slate-600 whitespace-nowrap">
+                  Destination:
+                </label>
+                <select
+                  id="seatmap-select-dest"
+                  value={segment.toStation.code}
+                  onChange={(e) => {
+                    const nextCode = e.target.value;
+                    onDestinationChange?.(nextCode);
+                  }}
+                  className="bg-white border border-slate-300 rounded-md px-2 py-1 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#005288]"
+                >
+                  {halts.slice(boardingIdx + 1).map((h) => (
+                    <option key={h.stationCode} value={h.stationCode}>
+                      {h.stationName} ({h.stationCode}){h.arrivalTime !== '--' ? ` · ${h.arrivalTime}` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <span className="text-[11px] text-slate-500 font-mono tabular-nums">
+                {segment.distanceKm} km
+                {segment.isModified ? ' · segment fare' : ''}
+              </span>
+            </div>
+
+            {onChangeRoute && (
+              <button
+                id="seatmap-btn-change-route"
+                type="button"
+                onClick={onChangeRoute}
+                className="text-xs font-bold text-[#005288] hover:text-[#F15A24] flex items-center gap-1 transition whitespace-nowrap shrink-0"
+              >
+                <ArrowLeftRight className="w-3.5 h-3.5" />
+                <span>Change Route</span>
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Coach Selector & Smart Presets Bar */}
         <div className="px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -525,8 +685,8 @@ export const InteractiveCoachSeatMap: React.FC<InteractiveCoachSeatMapProps> = (
           <div className="flex items-center gap-4">
             <div className="text-right">
               <div className="text-[11px] text-slate-500">Total Base Fare</div>
-              <div className="text-lg font-bold text-[#F15A24] font-mono">
-                ₹{(currentFare * Math.max(1, selectedSeats.length)).toLocaleString('en-IN')}
+              <div className="text-lg font-bold text-[#F15A24] font-mono tabular-nums">
+                ₹{(effectiveFare * Math.max(1, selectedSeats.length)).toLocaleString('en-IN')}
               </div>
             </div>
 

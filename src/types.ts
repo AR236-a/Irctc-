@@ -182,6 +182,9 @@ export interface UserProfile {
   savedMasterPassengersCount?: number;
   savedPassengers?: SavedMasterPassenger[];
   seatAlerts?: SeatAlert[];
+  photoURL?: string | null;
+  authProvider?: 'GOOGLE' | 'DEMO' | 'GUEST';
+  firebaseUid?: string;
 }
 
 export interface LiveHaltStatus {
@@ -243,3 +246,89 @@ export interface PnrStatusResponse {
   coachPosition: string;
   bookingDate?: string;
 }
+
+export type TravelOptimizationStyle = 'FASTEST' | 'BUDGET' | 'COMFORT_SENIOR' | 'TATKAL_PRO' | 'SCENIC';
+
+export type ItineraryTheme = 'HERITAGE' | 'PILGRIMAGE' | 'FAMILY' | 'BUDGET' | 'LUXURY' | 'BUSINESS';
+
+export interface UserTravelPreferences {
+  preferredClass: CoachClass;
+  preferredBerth: BerthPreference;
+  travelStyle: TravelOptimizationStyle;
+  dietaryPreference: 'VEG' | 'NON_VEG' | 'JAIN' | 'NO_FOOD';
+  favoriteRoute: string;
+}
+
+export interface AiJourneyPlanOption {
+  trainNumber: string;
+  trainName: string;
+  fromStationCode: string;
+  toStationCode: string;
+  recommendedClass: CoachClass;
+  recommendedQuota: QuotaType;
+  recommendedBerth: BerthPreference;
+  estimatedFareInr: number;
+  confirmationChancePercent: number;
+  travelTimeSummary: string;
+  aiReasoning: string;
+  proBookingTip: string;
+}
+
+export interface AiJourneyPlanResponse {
+  detectedOriginCode: string;
+  detectedDestinationCode: string;
+  recommendedQuota: QuotaType;
+  strategyHeadline: string;
+  topRecommendation: AiJourneyPlanOption;
+  alternativeOptions: AiJourneyPlanOption[];
+  source: string;
+}
+
+export interface AiTrainRecommendation {
+  trainNumber: string;
+  trainName: string;
+  recommendedClass: CoachClass;
+  recommendedBerth: BerthPreference;
+  estimatedFare: number;
+  matchScorePercent: number;
+  headlineReason: string;
+  personalizationFactors: string[];
+  berthComfortNote: string;
+}
+
+export interface AiItineraryDayPlan {
+  dayNumber: number;
+  dayTitle: string;
+  morningPlan: string;
+  afternoonPlan: string;
+  eveningPlan: string;
+  railwayTransitTip: string;
+  localFoodHighlight: string;
+}
+
+export interface AiTravelItinerary {
+  id: string;
+  title: string;
+  fromStationCode: string;
+  toStationCode: string;
+  trainNumber: string;
+  trainName: string;
+  daysCount: number;
+  travelTheme: ItineraryTheme;
+  itineraryMarkdown: string;
+  days: AiItineraryDayPlan[];
+  packingAndStationTips: string[];
+  estimatedLocalBudgetInr: number;
+  createdAt: string;
+  syncedToFirebase?: boolean;
+}
+
+export interface AiFaqItem {
+  id: string;
+  category: 'TATKAL' | 'PNR_WAITLIST' | 'REFUND_TDR' | 'LUGGAGE_RULES' | 'CATERING_PANTRY' | 'SENIOR_LADIES';
+  question: string;
+  shortAnswer: string;
+  officialRuleReference: string;
+  proTip: string;
+}
+

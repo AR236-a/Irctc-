@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { SeatAlert, CoachClass, QuotaType } from '../types';
 import { INITIAL_TRAINS } from '../data/trainsData';
-import { Zap, TrendingUp, Bell, Plus, Trash2, CheckCircle2 } from 'lucide-react';
+import { Zap, TrendingUp, Bell, Plus, Trash2, CheckCircle2, Cloud } from 'lucide-react';
 
 interface DynamicPricingAlertsViewProps {
   alerts: SeatAlert[];
@@ -9,6 +9,7 @@ interface DynamicPricingAlertsViewProps {
   onRemoveAlert: (alertId: string) => void;
   onTriggerSimulatedAlert: () => void;
   onBookFromAlert?: (trainNumber: string, coachClass: CoachClass) => void;
+  cloudSyncActive?: boolean;
 }
 
 export const DynamicPricingAlertsView: React.FC<DynamicPricingAlertsViewProps> = ({
@@ -16,7 +17,8 @@ export const DynamicPricingAlertsView: React.FC<DynamicPricingAlertsViewProps> =
   onAddAlert,
   onRemoveAlert,
   onTriggerSimulatedAlert,
-  onBookFromAlert
+  onBookFromAlert,
+  cloudSyncActive = false
 }) => {
   const [selectedTrainNo, setSelectedTrainNo] = useState<string>('22436');
   const [occupancyRate, setOccupancyRate] = useState<number>(85);
@@ -202,7 +204,16 @@ export const DynamicPricingAlertsView: React.FC<DynamicPricingAlertsViewProps> =
             <Bell className="w-4 h-4 text-[#005288]" />
             <h3 className="text-sm font-bold text-[#005288]">Your Active Seat Availability Alerts ({alerts.length})</h3>
           </div>
-          <span className="text-xs text-slate-500">Monitoring every 30 seconds</span>
+          <span className="text-xs text-slate-500 flex items-center gap-1.5">
+            {cloudSyncActive ? (
+              <>
+                <Cloud className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="text-emerald-700 font-semibold">Real-time Firestore sync</span>
+              </>
+            ) : (
+              <span>Local browser alerts (sign in to sync)</span>
+            )}
+          </span>
         </div>
 
         {alerts.length === 0 ? (

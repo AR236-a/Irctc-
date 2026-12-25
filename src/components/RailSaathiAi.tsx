@@ -19,6 +19,14 @@ import {
 } from 'lucide-react';
 import Markdown from 'react-markdown';
 import { Train as TrainType } from '../types';
+import {
+  saveChatMessageToCloud,
+  subscribeAiChatMessages,
+  getLocalChatMessages,
+  clearAiChatMessagesInCloud,
+  isVerifiedCloudUser,
+  FirebaseUser
+} from '../firebase';
 
 interface ChatMessage {
   id: string;
@@ -36,6 +44,7 @@ interface RailSaathiAiProps {
   journeyDate?: string;
   selectedQuota?: string;
   onNavigateTab?: (tab: 'BOOKING' | 'LIVE_TRACK' | 'PNR_STATUS' | 'DYNAMIC_PRICING' | 'OFFLINE_WALLET' | 'RAIL_SAATHI') => void;
+  firebaseUser?: FirebaseUser | null;
 }
 
 export const RailSaathiAi: React.FC<RailSaathiAiProps> = ({
@@ -44,7 +53,8 @@ export const RailSaathiAi: React.FC<RailSaathiAiProps> = ({
   toStationCode = 'BSB',
   journeyDate = '2026-08-26',
   selectedQuota = 'GN',
-  onNavigateTab
+  onNavigateTab,
+  firebaseUser = null
 }) => {
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     return [
@@ -91,6 +101,49 @@ I am your official **IRCTC Intelligent Travel & Railway Assistant**, powered by 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
+
+  const verifiedUid = isVerifiedCloudUser(firebaseUser) ? firebaseUser.uid : null;
+
+  // Real-time Firestore listener for chat history across devices
+  useEffect(() => {
+    if (!verifiedUid) {
+      const localHistory = getLocalChatMessages();
+      if (localHistory.length > 0) {
+        setMessages((prev) => {
+          const welcome = prev[0];
+          const mapped: ChatMessage[] = localHistory.map((m) => ({
+            id: m.id,
+            sender: m.sender,
+            text: m.text,
+            timestamp: m.timestamp,
+            source: 'Local Saved',
+          }));
+          return welcome ? [welcome, ...mapped] : mapped;
+        });
+      }
+      return;
+    }
+
+    const unsubscribe = subscribeAiChatMessages(
+      verifiedUid,
+      (cloudMessages) => {
+        if (cloudMessages.length === 0) return;
+        setMessages((prev) => {
+          const welcome = prev[0]?.id?.startsWith('welcome') ? prev[0] : null;
+          const mapped: ChatMessage[] = cloudMessages.map((m) => ({
+            id: m.id,
+            sender: m.sender,
+            text: m.text,
+            timestamp: m.timestamp,
+            source: 'Firestore Live',
+          }));
+          return welcome ? [welcome, ...mapped] : mapped;
+        });
+      },
+      () => {}
+    );
+    return unsubscribe;
+  }, [verifiedUid]);
 
   useEffect(() => {
     scrollToBottom();
@@ -180,6 +233,7 @@ I am your official **IRCTC Intelligent Travel & Railway Assistant**, powered by 
 
   const handleClearChat = () => {
     if (window.confirm('Clear your conversation with Rail Saathi AI?')) {
+      clearAiChatMessagesInCloud().catch(() => {});
       setMessages([
         {
           id: `welcome_${Date.now()}`,
@@ -211,6 +265,13 @@ I am your official **IRCTC Intelligent Travel & Railway Assistant**, powered by 
     setMessages(prev => [...prev, userMsg]);
     setInputQuery('');
     setIsLoading(true);
+
+    saveChatMessageToCloud({
+      id: userMsg.id,
+      sender: 'USER',
+      text: userMsg.text,
+      routeContext: `${fromStationCode}-${toStationCode}`
+    }).catch(() => {});
 
     const contextPayload = includeContext ? {
       selectedTrain: currentTrain ? {
@@ -249,7 +310,7 @@ I am your official **IRCTC Intelligent Travel & Railway Assistant**, powered by 
         sender: 'AI',
         text: aiReply,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        source: data.source || 'Gemini 3.7 Flash',
+        source: data.source || 'Gemini 3.8 Flash',
         suggestions: data.suggestions || [
           'Tell me about RAC confirmation rules',
           'How does Tatkal booking work?',
@@ -258,6 +319,12 @@ I am your official **IRCTC Intelligent Travel & Railway Assistant**, powered by 
       };
 
       setMessages(prev => [...prev, aiMsg]);
+      saveChatMessageToCloud({
+        id: aiMsg.id,
+        sender: 'AI',
+        text: aiMsg.text,
+        routeContext: `${fromStationCode}-${toStationCode}`
+      }).catch(() => {});
     } catch (err) {
       console.error('Rail Saathi Error:', err);
       // Fallback friendly response

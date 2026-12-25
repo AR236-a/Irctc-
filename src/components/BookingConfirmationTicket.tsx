@@ -16,8 +16,15 @@ export const BookingConfirmationTicket: React.FC<BookingConfirmationTicketProps>
   onGoToLiveTrack,
   onGoToHome
 }) => {
-  const [savedOfflineState, setSavedOfflineState] = useState<boolean>(ticket.isSavedOffline);
+  const [savedOfflineState, setSavedOfflineState] = useState<boolean>(Boolean(ticket.isSavedOffline));
   const [copiedMsg, setCopiedMsg] = useState<string>('');
+
+  const legacyTicket = ticket as BookedTicket & { totalFare?: number };
+  const resolvedPaymentTime =
+    ticket.payment?.paymentTime ||
+    (ticket.bookingTimestamp ? new Date(ticket.bookingTimestamp).toLocaleString('en-IN') : ticket.journeyDate);
+  const resolvedTotalPaid = Number(ticket.payment?.totalPaid ?? legacyTicket.totalFare ?? 0);
+  const resolvedTransactionId = ticket.transactionId || ticket.payment?.transactionId || 'TXN_IRCTC_CONFIRMED';
 
   const handleSaveOfflineClick = () => {
     onSaveOffline();
@@ -120,8 +127,8 @@ export const BookingConfirmationTicket: React.FC<BookingConfirmationTicketProps>
 
           <div className="text-right">
             <div className="text-[11px] text-slate-500">Transaction ID</div>
-            <div className="font-mono text-xs font-bold text-slate-800">{ticket.transactionId}</div>
-            <div className="text-[10px] text-slate-400">{ticket.payment.paymentTime}</div>
+            <div className="font-mono text-xs font-bold text-slate-800">{resolvedTransactionId}</div>
+            <div className="text-[10px] text-slate-400">{resolvedPaymentTime}</div>
           </div>
         </div>
 
@@ -240,7 +247,7 @@ export const BookingConfirmationTicket: React.FC<BookingConfirmationTicketProps>
 
           <div className="text-right text-xs">
             <div className="text-slate-500">Total Fare Paid:</div>
-            <div className="text-2xl font-bold text-[#F15A24] font-mono">₹{ticket.payment.totalPaid.toFixed(2)}</div>
+            <div className="text-2xl font-bold text-[#F15A24] font-mono tabular-nums">₹{resolvedTotalPaid.toFixed(2)}</div>
             <div className="text-[10px] text-slate-400">Includes GST & IRCTC Convenience Charges</div>
           </div>
         </div>

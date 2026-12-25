@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Train, Clock, Zap, MapPin, Search, Bell, Wifi, WifiOff, Bot, User, LogOut, Wallet, ShieldCheck, Ticket } from 'lucide-react';
+import { Train, Clock, Zap, MapPin, Search, Bell, Wifi, WifiOff, Bot, User, LogOut, Wallet, ShieldCheck, Ticket, Cloud, CloudOff, RefreshCw, CheckCircle2 } from 'lucide-react';
 import { UserProfile } from '../types';
+import { GoogleLogoIcon } from './GoogleLogoIcon';
 
 interface HeaderNavbarProps {
   activeTab: 'BOOKING' | 'LIVE_TRACK' | 'PNR_STATUS' | 'DYNAMIC_PRICING' | 'OFFLINE_WALLET' | 'RAIL_SAATHI';
@@ -13,6 +14,12 @@ interface HeaderNavbarProps {
   unreadAlertsCount: number;
   onOpenAlertsModal: () => void;
   offlineTicketsCount: number;
+  cloudSyncMode?: 'LOCAL' | 'LIVE' | 'OFFLINE';
+  firebaseEmail?: string | null;
+  onSignInCloud?: () => void;
+  onSignOutCloud?: () => void;
+  onSwitchGoogleAccount?: () => void;
+  isAuthLoading?: boolean;
 }
 
 export const HeaderNavbar: React.FC<HeaderNavbarProps> = ({
@@ -25,7 +32,13 @@ export const HeaderNavbar: React.FC<HeaderNavbarProps> = ({
   onToggleOfflineMode,
   unreadAlertsCount,
   onOpenAlertsModal,
-  offlineTicketsCount
+  offlineTicketsCount,
+  cloudSyncMode = 'LOCAL',
+  firebaseEmail = null,
+  onSignInCloud,
+  onSignOutCloud,
+  onSwitchGoogleAccount,
+  isAuthLoading = false
 }) => {
   const [istTime, setIstTime] = useState<string>('');
   const [tatkalMessage, setTatkalMessage] = useState<{ text: string; isLive: boolean }>({
@@ -33,6 +46,7 @@ export const HeaderNavbar: React.FC<HeaderNavbarProps> = ({
     isLive: false
   });
   const [showProfileMenu, setShowProfileMenu] = useState<boolean>(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
   useEffect(() => {
     const updateTime = () => {
@@ -119,6 +133,40 @@ export const HeaderNavbar: React.FC<HeaderNavbarProps> = ({
               </>
             )}
           </button>
+
+          {/* Real-Time Cloud Sync Status Indicator / Action */}
+          {cloudSyncMode === 'LIVE' ? (
+            <span
+              id="badge-cloud-sync-live"
+              className="flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-emerald-600/30 border border-emerald-300/40 text-emerald-100 text-[11px] font-semibold"
+              title={`Real-time Firestore sync active (${firebaseEmail || 'Verified Google Account'})`}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
+              <Cloud className="w-3 h-3 text-emerald-200" />
+              <span className="hidden sm:inline">Live Sync</span>
+            </span>
+          ) : cloudSyncMode === 'OFFLINE' ? (
+            <span
+              id="badge-cloud-sync-offline"
+              className="flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-amber-500/20 border border-amber-300/40 text-amber-100 text-[11px] font-semibold"
+              title="Offline cached mode — changes stay local until back online"
+            >
+              <CloudOff className="w-3 h-3 text-amber-200" />
+              <span className="hidden sm:inline">Offline Cached</span>
+            </span>
+          ) : (
+            <button
+              id="btn-header-cloud-signin"
+              type="button"
+              onClick={onSignInCloud}
+              disabled={isAuthLoading}
+              className="flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold transition whitespace-nowrap shrink-0 disabled:opacity-60"
+              title="Sign in with Google for real-time Cloud Firestore sync across devices"
+            >
+              <GoogleLogoIcon className="w-3 h-3 shrink-0" />
+              <span className="hidden sm:inline">{isAuthLoading ? 'Signing in...' : 'Google Sync'}</span>
+            </button>
+          )}
 
           {/* Seat alerts bell */}
           <button
@@ -245,22 +293,54 @@ export const HeaderNavbar: React.FC<HeaderNavbarProps> = ({
         </nav>
 
         {/* User Account / Login State */}
-        <div className="flex items-center gap-2 relative">
+        <div className="flex items-center gap-2 relative shrink-0">
+          {user && !firebaseEmail && user.authProvider === 'GUEST' && (
+            <button
+              id="btn-nav-guest-google-signin"
+              type="button"
+              onClick={onSignInCloud}
+              disabled={isAuthLoading}
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold rounded-lg shadow-sm transition whitespace-nowrap shrink-0 disabled:opacity-60"
+              title="Sign in with Google to sync trips across devices"
+            >
+              {isAuthLoading ? (
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#005288]" />
+              ) : (
+                <GoogleLogoIcon className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span>Sign in</span>
+            </button>
+          )}
+
           {user ? (
             <div className="relative">
               <button
                 id="btn-user-profile"
                 type="button"
                 onClick={() => setShowProfileMenu(!showProfileMenu)}
-                className="flex items-center gap-2.5 px-3 py-1.5 bg-[#00416d] hover:bg-[#00365c] border border-white/20 rounded-lg transition"
+                className="flex items-center gap-2.5 px-2.5 py-1.5 bg-[#00416d] hover:bg-[#00365c] border border-white/20 rounded-lg transition shrink-0"
               >
-                <div className="w-7 h-7 rounded-full bg-blue-300 text-[#005288] font-bold text-xs flex items-center justify-center">
-                  {user.fullName.charAt(0)}
-                </div>
+                {user.photoURL && failedAvatarUrl !== user.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt={user.fullName}
+                    referrerPolicy="no-referrer"
+                    onError={() => setFailedAvatarUrl(user.photoURL || null)}
+                    className="w-7 h-7 rounded-full object-cover border border-white/40 shrink-0"
+                  />
+                ) : (
+                  <div className="w-7 h-7 rounded-full bg-blue-200 text-[#005288] font-bold text-xs flex items-center justify-center shrink-0">
+                    {(user.fullName || 'P').charAt(0).toUpperCase()}
+                  </div>
+                )}
                 <div className="text-left hidden sm:block">
-                  <div className="text-xs font-bold text-white flex items-center gap-1">
-                    <span>{user.fullName}</span>
-                    {user.aadhaarVerified && <ShieldCheck className="w-3 h-3 text-emerald-300" />}
+                  <div className="text-xs font-bold text-white flex items-center gap-1 max-w-[140px]">
+                    <span className="truncate">{user.fullName}</span>
+                    {firebaseEmail ? (
+                      <CheckCircle2 className="w-3 h-3 text-emerald-300 shrink-0" />
+                    ) : user.authProvider === 'DEMO' && user.aadhaarVerified ? (
+                      <ShieldCheck className="w-3 h-3 text-emerald-300 shrink-0" />
+                    ) : null}
                   </div>
                   <div className="text-[10px] text-amber-300 font-mono">₹{user.walletBalance.toFixed(2)}</div>
                 </div>
@@ -268,12 +348,49 @@ export const HeaderNavbar: React.FC<HeaderNavbarProps> = ({
 
               {/* Profile Dropdown */}
               {showProfileMenu && (
-                <div className="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-xl p-3 z-50 animate-in fade-in slide-in-from-top-2 text-slate-800">
-                  <div className="p-2 border-b border-slate-100 mb-2">
-                    <div className="text-xs font-bold text-slate-900">{user.fullName}</div>
-                    <div className="text-[11px] text-slate-500">@{user.username}</div>
-                    <div className="mt-1 flex items-center gap-1.5 text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-medium">
-                      <ShieldCheck className="w-3 h-3 text-emerald-600" /> Aadhaar KYC Verified
+                <div className="absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-xl p-3 z-50 animate-in fade-in slide-in-from-top-2 text-slate-800">
+                  <div className="p-2 border-b border-slate-100 mb-2 flex items-start gap-2.5">
+                    {user.photoURL && failedAvatarUrl !== user.photoURL ? (
+                      <img
+                        src={user.photoURL}
+                        alt={user.fullName}
+                        referrerPolicy="no-referrer"
+                        onError={() => setFailedAvatarUrl(user.photoURL || null)}
+                        className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-9 h-9 rounded-full bg-blue-50 text-[#005288] border border-blue-200 font-bold text-sm flex items-center justify-center shrink-0">
+                        {(user.fullName || 'P').charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-bold text-slate-900 truncate">{user.fullName}</div>
+                      <div className="text-[11px] text-slate-500 truncate">
+                        {firebaseEmail || `@${user.username}`}
+                      </div>
+                      <div
+                        className={`mt-1.5 inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded font-medium border ${
+                          firebaseEmail
+                            ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                            : user.authProvider === 'GUEST'
+                            ? 'text-slate-600 bg-slate-100 border-slate-200'
+                            : 'text-[#005288] bg-blue-50 border-blue-200'
+                        }`}
+                      >
+                        {firebaseEmail ? (
+                          <>
+                            <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                            <span>Google Verified Account</span>
+                          </>
+                        ) : user.authProvider === 'GUEST' ? (
+                          <span>Guest Local Mode</span>
+                        ) : (
+                          <>
+                            <ShieldCheck className="w-3 h-3 text-[#005288] shrink-0" />
+                            <span>Demo Profile</span>
+                          </>
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -298,7 +415,57 @@ export const HeaderNavbar: React.FC<HeaderNavbarProps> = ({
                       <span className="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-600 font-bold">{offlineTicketsCount}</span>
                     </button>
 
+                    {firebaseEmail ? (
+                      <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 space-y-2">
+                        <div className="flex items-center justify-between text-[11px] font-bold">
+                          <span className="flex items-center gap-1">
+                            <Cloud className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>Firestore Live Sync</span>
+                          </span>
+                          <button
+                            id="btn-menu-disconnect-cloud"
+                            type="button"
+                            onClick={() => {
+                              onSignOutCloud?.();
+                              setShowProfileMenu(false);
+                            }}
+                            className="text-[10px] text-rose-600 hover:underline font-semibold"
+                          >
+                            Disconnect
+                          </button>
+                        </div>
+                        <button
+                          id="btn-menu-switch-google"
+                          type="button"
+                          onClick={() => {
+                            onSwitchGoogleAccount?.();
+                            setShowProfileMenu(false);
+                          }}
+                          disabled={isAuthLoading}
+                          className="w-full py-1.5 px-2.5 bg-white hover:bg-slate-50 border border-emerald-200 text-slate-700 rounded-md text-[11px] font-semibold flex items-center justify-center gap-1.5 transition disabled:opacity-60"
+                        >
+                          <GoogleLogoIcon className="w-3.5 h-3.5 shrink-0" />
+                          <span>Switch Google Account</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        id="btn-menu-google-signin"
+                        type="button"
+                        onClick={() => {
+                          onSignInCloud?.();
+                          setShowProfileMenu(false);
+                        }}
+                        disabled={isAuthLoading}
+                        className="w-full text-left p-2 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 transition flex items-center gap-2 font-semibold disabled:opacity-60"
+                      >
+                        <GoogleLogoIcon className="w-4 h-4 shrink-0" />
+                        <span>{isAuthLoading ? 'Signing in...' : 'Continue with Google'}</span>
+                      </button>
+                    )}
+
                     <button
+                      id="btn-menu-signout"
                       type="button"
                       onClick={() => {
                         onLogout();
@@ -314,15 +481,31 @@ export const HeaderNavbar: React.FC<HeaderNavbarProps> = ({
               )}
             </div>
           ) : (
-            <button
-              id="btn-nav-login"
-              type="button"
-              onClick={onOpenLogin}
-              className="px-4 py-2 bg-[#F15A24] hover:bg-[#d84e1d] text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-1.5"
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>IRCTC Sign In</span>
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                id="btn-nav-google-login"
+                type="button"
+                onClick={onSignInCloud}
+                disabled={isAuthLoading}
+                className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold rounded-lg shadow-sm transition flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-60"
+              >
+                {isAuthLoading ? (
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#005288]" />
+                ) : (
+                  <GoogleLogoIcon className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span>Sign in with Google</span>
+              </button>
+              <button
+                id="btn-nav-login"
+                type="button"
+                onClick={onOpenLogin}
+                className="hidden sm:flex px-3 py-1.5 bg-[#F15A24] hover:bg-[#d84e1d] text-white text-xs font-bold rounded-lg shadow-sm transition items-center gap-1.5 whitespace-nowrap shrink-0"
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>Sign In</span>
+              </button>
+            </div>
           )}
         </div>
       </div>
