@@ -202,12 +202,16 @@ function mapGoogleAuthError(err: unknown): { code: string; message: string; canc
         message: 'Your browser blocked the Google Sign-In popup. Please allow popups for this site and retry.',
         cancelled: false,
       };
-    case 'auth/unauthorized-domain':
+    case 'auth/unauthorized-domain': {
+      const host = typeof window !== 'undefined' && window.location?.hostname
+        ? window.location.hostname
+        : 'this domain';
       return {
         code,
-        message: 'This domain is not yet authorized in Firebase Authentication. Continue in Guest Local mode or check Firebase Console.',
+        message: `Domain "${host}" is not authorized in Firebase Authentication yet. Add it in Firebase Console → Authentication → Settings → Authorized domains, or continue in Guest Local mode.`,
         cancelled: false,
       };
+    }
     case 'auth/network-request-failed':
       return {
         code,
@@ -1563,22 +1567,37 @@ export async function importLocalGuestDataToCloud(params: {
   let importedCount = 0;
   const maxBatch = 10;
 
+  // Fetch existing user ticket PNRs once via owner-scoped list query (avoids getDoc on non-existent docs)
+  const existingPnrs = new Set<string>();
+  try {
+    const existingSnap = await getDocs(
+      query(collection(db, 'bookedTickets'), where('userId', '==', currentUser.uid), limit(50))
+    );
+    existingSnap.forEach((d) => {
+      const pnr = d.data().pnrNumber;
+      if (typeof pnr === 'string') existingPnrs.add(pnr);
+    });
+  } catch {}
+
   for (const ticket of params.tickets.slice(0, 3)) {
     if (importedCount >= maxBatch) break;
-    const safeId = sanitizeSafeId(ticket.id || `import_t_${ticket.pnrNumber}`);
+    if (existingPnrs.has(ticket.pnrNumber)) continue;
+    const safeId = sanitizeSafeId(`${currentUser.uid}_${ticket.id || `import_t_${ticket.pnrNumber}`}`);
     try {
-      const snap = await getDoc(doc(db, 'bookedTickets', safeId));
-      if (!snap.exists()) {
-        await setDoc(doc(db, 'bookedTickets', safeId), mapBookedTicketToDoc(currentUser.uid, ticket));
-        importedCount++;
-      }
+      await setDoc(doc(db, 'bookedTickets', safeId), mapBookedTicketToDoc(currentUser.uid, ticket));
+      existingPnrs.add(ticket.pnrNumber);
+      importedCount++;
     } catch {}
   }
 
   for (const alert of params.alerts.slice(0, 3)) {
     if (importedCount >= maxBatch) break;
     try {
-      const ok = await createSeatAlertInCloud(alert);
+      const scopedAlert: SeatAlert = {
+        ...alert,
+        id: sanitizeSafeId(`${currentUser.uid}_${alert.id || `alert_${Date.now()}`}`),
+      };
+      const ok = await createSeatAlertInCloud(scopedAlert);
       if (ok) importedCount++;
     } catch {}
   }
@@ -1586,7 +1605,11 @@ export async function importLocalGuestDataToCloud(params: {
   for (const mp of params.passengers.slice(0, 2)) {
     if (importedCount >= maxBatch) break;
     try {
-      const ok = await saveMasterPassengerInCloud(mp);
+      const scopedPassenger: SavedMasterPassenger = {
+        ...mp,
+        id: sanitizeSafeId(`${currentUser.uid}_${mp.id || `mp_${Date.now()}`}`),
+      };
+      const ok = await saveMasterPassengerInCloud(scopedPassenger);
       if (ok) importedCount++;
     } catch {}
   }

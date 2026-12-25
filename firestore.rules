@@ -690,7 +690,7 @@ service cloud.firestore {
 
     // Collection 1: /travelPreferences/{prefId}
     match /travelPreferences/{prefId} {
-      allow get: if isSignedIn() && isValidId(prefId) && existing().userId == request.auth.uid;
+      allow get: if isSignedIn() && isValidId(prefId) && prefId == request.auth.uid;
       allow list: if isSignedIn() && existing().userId == request.auth.uid;
       allow create: if isSignedIn()
         && isValidId(prefId)
@@ -757,7 +757,7 @@ service cloud.firestore {
 
     // Collection 4: /userProfiles/{userId}
     match /userProfiles/{userId} {
-      allow get: if isSignedIn() && isValidId(userId) && existing().userId == request.auth.uid;
+      allow get: if isSignedIn() && isValidId(userId) && userId == request.auth.uid;
       allow list: if isSignedIn() && existing().userId == request.auth.uid;
       allow create: if isSignedIn()
         && isValidId(userId)
@@ -858,7 +858,12 @@ service cloud.firestore {
 
     // Collection 8: /customStations/{stationKey}
     match /customStations/{stationKey} {
-      allow get: if isSignedIn() && isValidId(stationKey) && existing().userId == request.auth.uid;
+      allow get: if isSignedIn()
+        && isValidId(stationKey)
+        && (
+          (resource == null && stationKey.matches('^' + request.auth.uid + '_[A-Za-z0-9_\\-]+$')) ||
+          (resource != null && existing().userId == request.auth.uid)
+        );
       allow list: if isSignedIn() && existing().userId == request.auth.uid;
       allow create: if isSignedIn()
         && isValidId(stationKey)
